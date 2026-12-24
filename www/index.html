@@ -576,6 +576,51 @@
       </div>
     </div>
 
+    <!-- ==================== CURRENCY CONVERTER MODAL ==================== -->
+    <div id="currency-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Currency to CAD</h2>
+            <p id="currency-rate-status" class="text-[11px] font-medium text-slate-500">Checking live exchange rate...</p>
+          </div>
+          <button type="button" onclick="closeCurrencyModal()" aria-label="Close converter" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition tap-scale">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Currency</label>
+            <select id="currency-code-select" onchange="handleCurrencyChange()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="JPY">JPY (¥)</option>
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Rate (1 = ? CAD)</label>
+            <input type="number" id="jpy-rate-input" step="0.0001" oninput="updateCurrencyRate()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Amount</label>
+          <input type="number" id="jpy-input" inputmode="decimal" oninput="updateCurrencyConversion()" placeholder="1000" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-extrabold tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="currency-presets" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+
+        <div class="rounded-2xl bg-indigo-50 border border-indigo-200/80 p-4 flex items-center justify-between">
+          <span class="text-xs font-bold text-indigo-700">Estimated Total</span>
+          <span id="cad-output" class="text-xl font-extrabold text-indigo-900 tabular-nums">$0.00 CAD</span>
+        </div>
+
+        <button type="button" onclick="fetchLiveCurrencyRate(true)" class="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition tap-scale flex items-center justify-center gap-1.5">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh Live Rate
+        </button>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -929,12 +974,44 @@
     function syncCurrencyModalUI(code) {
       const sel = document.getElementById('currency-code-select');
       const rateIn = document.getElementById('jpy-rate-input');
+      const presetsEl = document.getElementById('currency-presets');
+      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
       if (sel) sel.value = code;
       if (rateIn) rateIn.value = getStoredRateEntry(code).rate;
+      if (presetsEl) {
+        presetsEl.innerHTML = meta.presets.map(p => `
+          <button type="button" onclick="setJpyPreset(${p})" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 border border-slate-200/80 transition tap-scale">
+            ${meta.symbol}${p.toLocaleString()}
+          </button>
+        `).join('');
+      }
     }
 
-    async function fetchLiveCurrencyRate() {
-      // Safe no-op fallback if modal isn't open
+    async function fetchLiveCurrencyRate(forceToast = false) {
+      const code = document.getElementById('currency-code-select')?.value || getActiveCurrencyCode();
+      const statusEl = document.getElementById('currency-rate-status');
+      const rateIn = document.getElementById('jpy-rate-input');
+      try {
+        const res = await fetch(`https://open.er-api.com/v6/latest/${code}`);
+        const data = await res.json();
+        const rate = data?.rates?.CAD;
+        if (rate && rate > 0) {
+          const rounded = Number(rate.toFixed(5));
+          const storeObj = getCurrencyStore();
+          storeObj[code] = { rate: rounded, source: 'live', updatedAt: Date.now() };
+          saveCurrencyStore(storeObj);
+          if (rateIn) rateIn.value = rounded;
+          if (statusEl) statusEl.textContent = `Live rate: 1 ${code} = $${rounded} CAD`;
+          updateCurrencyConversion();
+          if (forceToast) showToast('Exchange rate updated!');
+          return;
+        }
+      } catch (e) {
+        // Fallback to saved rate
+      }
+      const entry = getStoredRateEntry(code);
+      if (statusEl) statusEl.textContent = entry.source === 'manual' ? 'Using your manual saved rate' : 'Offline — using saved rate';
+      updateCurrencyConversion();
     }
 
     function updateJSTClock() {
@@ -1195,7 +1272,6 @@
       const trip = getActiveTrip();
       const heroContainer = document.getElementById('hotel-hero-container');
       const shell = document.getElementById('app-shell');
-      const todayISO = getTodayLocalISO();
       const isBeforeTrip = selectedDate < trip.startDate;
 
       if (heroContainer) {
@@ -1279,7 +1355,6 @@
         }
       }
 
-      // Render daily activities timeline
       const activitiesList = document.getElementById('activities-list');
       const countBadge = document.getElementById('activity-count-badge');
       const dayActs = (trip.activities || [])
@@ -1473,7 +1548,6 @@
 
       if (!date || !title) return;
 
-      // Prevent duplicate / overlapping activity at the exact same date & time
       const conflictingAct = (trip.activities || []).find(a =>
         a.id !== editingActivityId && a.date === date && a.time === time
       );
@@ -1575,7 +1649,6 @@
         return;
       }
 
-      // Prevent overlapping hotel stays (allow same-day check-out -> check-in handoff)
       const conflictingHotel = (trip.hotels || []).find(h =>
         h.id !== editingHotelId && checkIn < h.checkOut && checkOut > h.checkIn
       );
@@ -2182,28 +2255,16 @@
           console.warn('SaveFile plugin failed, falling back:', err);
         }
       }
-
-      // 2) Let the user pick any folder on their device if the Save File Picker API is supported
-      if (typeof window.showSaveFilePicker === 'function') {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: fileName,
-            types: [{ description: 'JSON Backup', accept: { 'application/json': ['.json'] } }]
-          });
-          const writable = await handle.createWritable();
-          await writable.write(jsonStr);
-          await writable.close();
-          showToast(`Saved "${handle.name || fileName}"!`);
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return; // User cancelled picker
-          console.warn('showSaveFilePicker failed, falling back:', err);
-        }
-      }
-
-      // 3) Android Capacitor: save directly to phone storage (try Downloads, then Documents)
+      // 3) Android Capacitor: save directly to phone storage (request permission if needed, try Downloads then Documents)
       const CapFS = window.Capacitor?.Plugins?.Filesystem;
       if (CapFS && typeof CapFS.writeFile === 'function') {
+        try {
+          if (typeof CapFS.requestPermissions === 'function') {
+            await CapFS.requestPermissions();
+          }
+        } catch (permErr) {
+          console.warn('Permission request skipped/failed:', permErr);
+        }
         try {
           await CapFS.writeFile({
             path: `Download/${fileName}`,
@@ -2226,9 +2287,21 @@
             showToast(`Saved "${fileName}" to Documents!`);
             return;
           } catch (docErr) {
-            console.warn('Could not save to Documents:', docErr);
-            showToast('Could not save file — use Share File instead');
-            return;
+            try {
+              await CapFS.writeFile({
+                path: fileName,
+                data: jsonStr,
+                directory: 'DATA',
+                encoding: 'utf8',
+                recursive: true
+              });
+              showToast(`Saved "${fileName}" to app storage!`);
+              return;
+            } catch (dataErr) {
+              const reason = dataErr?.message || docErr?.message || dlErr?.message || 'Permission denied';
+              showToast(`Save failed: ${reason}`);
+              return;
+            }
           }
         }
       }
