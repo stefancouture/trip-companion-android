@@ -1969,9 +1969,28 @@
       const { owner, ticket } = found;
       const fileName = ensureExtension(ticket.name, ticket.name, 'application/pdf');
       try {
+        // 1) Android Capacitor: write PDF to CACHE and open via native Share/Open sheet
+        const CapFS = window.Capacitor?.Plugins?.Filesystem;
+        const CapShare = window.Capacitor?.Plugins?.Share;
+        if (CapFS && CapShare && typeof CapFS.writeFile === 'function' && typeof CapShare.share === 'function') {
+          const base64Data = ticket.data.includes(',') ? ticket.data.split(',')[1] : ticket.data;
+          const result = await CapFS.writeFile({
+            path: fileName,
+            data: base64Data,
+            directory: 'CACHE',
+            recursive: true
+          });
+          await CapShare.share({
+            title: fileName || owner.title || owner.name,
+            url: result.uri,
+            dialogTitle: 'Open PDF with...'
+          });
+          return;
+        }
+
         const blob = dataUrlToBlob(ticket.data);
 
-        // Android / Capacitor WebView: use native share sheet to open with PDF viewer
+        // 2) Modern mobile browser: use Web Share API with File
         if (navigator.canShare) {
           const file = new File([blob], fileName, { type: 'application/pdf' });
           if (navigator.canShare({ files: [file] })) {
@@ -1980,7 +1999,7 @@
           }
         }
 
-        // Desktop browser fallback: open Blob URL in a new tab or download
+        // 3) Desktop browser fallback: open Blob URL in a new tab or download
         const blobUrl = URL.createObjectURL(blob);
         const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
         if (!win) {
@@ -2008,11 +2027,49 @@
         || (ticket.name && ticket.name.toLowerCase().endsWith('.pdf'));
       const mimeType = ticket.type || (isPdf ? 'application/pdf' : 'image/png');
       const fileName = ensureExtension(ticket.name, ticket.name, mimeType);
+      const base64Data = ticket.data.includes(',') ? ticket.data.split(',')[1] : ticket.data;
+
+      // 1) Android Capacitor: save directly to phone Downloads (fallback to Documents)
+      const CapFS = window.Capacitor?.Plugins?.Filesystem;
+      if (CapFS && typeof CapFS.writeFile === 'function') {
+        try {
+          if (typeof CapFS.requestPermissions === 'function') {
+            await CapFS.requestPermissions();
+          }
+        } catch (permErr) {
+          console.warn('Permission request skipped/failed:', permErr);
+        }
+        try {
+          await CapFS.writeFile({
+            path: `Download/${fileName}`,
+            data: base64Data,
+            directory: 'EXTERNAL_STORAGE',
+            recursive: true
+          });
+          showToast(`Saved "${fileName}" to Downloads!`);
+          return;
+        } catch (dlErr) {
+          try {
+            await CapFS.writeFile({
+              path: fileName,
+              data: base64Data,
+              directory: 'DOCUMENTS',
+              recursive: true
+            });
+            showToast(`Saved "${fileName}" to Documents!`);
+            return;
+          } catch (docErr) {
+            const reason = docErr?.message || dlErr?.message || 'Permission denied';
+            showToast(`Save failed: ${reason}`);
+            return;
+          }
+        }
+      }
 
       try {
         const blob = dataUrlToBlob(ticket.data);
 
-        // Android / Capacitor WebView: use native share sheet to save to Files/Photos
+        // 2) Modern mobile browser: use Web Share API
         if (navigator.canShare) {
           const file = new File([blob], fileName, { type: mimeType });
           if (navigator.canShare({ files: [file] })) {
@@ -2022,7 +2079,7 @@
           }
         }
 
-        // Desktop browser fallback: direct download
+        // 3) Desktop browser fallback: direct download
         const blobUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = blobUrl;
