@@ -501,17 +501,6 @@
             </p>
           </div>
 
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Shareable Link (View & Edit)</label>
-            <div class="flex gap-2">
-              <input type="text" id="share-link-input" readonly class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 truncate focus:outline-none" />
-              <button type="button" onclick="copyShareLink()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition tap-scale flex items-center gap-1.5">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
-              </button>
-            </div>
-            <p class="text-[10px] text-slate-400 mt-1.5">Anyone with this link gets a copy of your trip hotels, activities, and reminders that they can edit.</p>
-          </div>
-
           <div class="pt-2 border-t border-slate-100">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Offline Backup (Works in Android App)</p>
             <div class="grid grid-cols-2 gap-2.5">
@@ -522,6 +511,7 @@
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import File
               </button>
             </div>
+            <p class="text-[10px] text-slate-400 mt-2">Export shares your trip backup (or saves a .json file on desktop). Import accepts any saved .json backup.</p>
           </div>
         </div>
       </div>
@@ -2137,17 +2127,7 @@
       if (!trip) return;
       const modal = document.getElementById('share-trip-modal');
       const subtitle = document.getElementById('share-trip-subtitle');
-      const linkInput = document.getElementById('share-link-input');
-      if (subtitle) subtitle.textContent = `Share or back up "${trip.name}"`;
-      if (linkInput) {
-        try {
-          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(getSanitizedTripPayload(trip)))));
-          const baseUrl = window.location.href.split('#')[0];
-          linkInput.value = `${baseUrl}#share=${encoded}`;
-        } catch (e) {
-          linkInput.value = window.location.href.split('#')[0];
-        }
-      }
+      if (subtitle) subtitle.textContent = `Back up or import "${trip.name}"`;
       updateCloudSyncUI();
       if (modal) modal.classList.remove('hidden');
       lucide.createIcons();
@@ -2159,16 +2139,7 @@
     }
 
     function copyShareLink() {
-      const input = document.getElementById('share-link-input');
-      if (!input) return;
-      input.select();
-      input.setSelectionRange(0, 99999);
-      try {
-        document.execCommand('copy');
-        showToast('Share link copied!');
-      } catch (e) {
-        showToast('Could not copy link');
-      }
+      showToast('Share links are disabled (use Export File)');
     }
 
     async function exportTripJson() {
@@ -2183,7 +2154,7 @@
       const safeName = (trip.name || 'trip').toLowerCase().replace(/[^a-z0-9]+/g, '-');
       const fileName = `${safeName}-backup.json`;
 
-      // Android / mobile Capacitor WebView: use native share sheet if File sharing is supported
+      // 1) Try native Web Share API with File (works on modern Android Chrome/some WebViews)
       try {
         const file = new File([jsonStr], fileName, { type: 'application/json' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -2196,10 +2167,24 @@
           return;
         }
       } catch (e) {
-        if (e && e.name === 'AbortError') return; // User canceled share sheet
+        if (e && e.name === 'AbortError') return;
       }
 
-      // Desktop browser fallback
+      // 2) Android Capacitor WebView fallback: share JSON text via native share sheet
+      try {
+        if (window.Capacitor?.isNativePlatform?.() && navigator.share) {
+          await navigator.share({
+            title: fileName,
+            text: jsonStr
+          });
+          showToast('Backup opened in share sheet!');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+
+      // 3) Desktop browser fallback: direct .json download
       try {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2212,7 +2197,18 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast('Trip file exported!');
       } catch (err) {
-        showToast('Export failed on this device');
+        // 4) Final fallback: copy backup JSON to clipboard
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = jsonStr;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Backup JSON copied to clipboard!');
+        } catch (copyErr) {
+          showToast('Export failed on this device');
+        }
       }
     }
 
