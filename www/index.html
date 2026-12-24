@@ -1969,10 +1969,12 @@
       const { owner, ticket } = found;
       const fileName = ensureExtension(ticket.name, ticket.name, 'application/pdf');
       try {
-        // 1) Android Capacitor: write PDF to CACHE and open via native Share/Open sheet
+        // 1) Android Capacitor: write PDF to CACHE and open directly in a PDF viewer
         const CapFS = window.Capacitor?.Plugins?.Filesystem;
+        const CapFileOpener = window.Capacitor?.Plugins?.FileOpener;
         const CapShare = window.Capacitor?.Plugins?.Share;
-        if (CapFS && CapShare && typeof CapFS.writeFile === 'function' && typeof CapShare.share === 'function') {
+
+        if (CapFS && typeof CapFS.writeFile === 'function') {
           const base64Data = ticket.data.includes(',') ? ticket.data.split(',')[1] : ticket.data;
           const result = await CapFS.writeFile({
             path: fileName,
@@ -1980,12 +1982,26 @@
             directory: 'CACHE',
             recursive: true
           });
-          await CapShare.share({
-            title: fileName || owner.title || owner.name,
-            url: result.uri,
-            dialogTitle: 'Open PDF with...'
-          });
-          return;
+
+          // Prefer native ACTION_VIEW ("Open with PDF viewer") if FileOpener plugin is installed
+          if (CapFileOpener && typeof CapFileOpener.open === 'function') {
+            await CapFileOpener.open({
+              filePath: result.uri,
+              contentType: 'application/pdf',
+              openWithDefault: false
+            });
+            return;
+          }
+
+          // Fallback to Share sheet if FileOpener isn't installed yet
+          if (CapShare && typeof CapShare.share === 'function') {
+            await CapShare.share({
+              title: fileName || owner.title || owner.name,
+              url: result.uri,
+              dialogTitle: 'Open PDF with...'
+            });
+            return;
+          }
         }
 
         const blob = dataUrlToBlob(ticket.data);
