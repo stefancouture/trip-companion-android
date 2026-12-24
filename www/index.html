@@ -121,23 +121,11 @@
             <button id="header-currency-btn" onclick="openCurrencyModal()" aria-label="Currency converter" title="Currency to CAD Converter" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/70 text-slate-700 font-extrabold text-xs flex items-center justify-center transition tap-scale">
               ¥
             </button>
-            <!-- Notification Bell Button -->
-            <button onclick="openNotificationsModal()" aria-label="Notifications" title="Reminders & Notifications" class="relative w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/70 text-slate-600 flex items-center justify-center transition tap-scale">
-              <i data-lucide="bell" class="w-3.5 h-3.5"></i>
-              <span id="notif-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-sakura-500 ring-2 ring-white"></span>
-            </button>
             <!-- Share Trip Button -->
             <button onclick="openShareTripModal()" aria-label="Share trip" title="Share trip" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/70 text-slate-600 flex items-center justify-center transition tap-scale">
               <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
             </button>
-            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200/70">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span class="text-[11px] font-bold text-slate-700 tabular-nums" id="jst-clock">--:-- JST</span>
-            </div>
           </div>
-          <button onclick="jumpToDayOne()" class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700 mt-1 mr-0.5">
-            Jump to Day 1
-          </button>
         </div>
       </div>
 
@@ -192,7 +180,7 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Date</label>
-              <input type="date" id="act-date" min="2027-03-23" max="2027-04-08" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+              <input type="date" id="act-date" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Time</label>
@@ -202,12 +190,12 @@
 
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Activity Title</label>
-            <input type="text" id="act-title" placeholder="e.g., Honcho Street Mt. Fuji View" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            <input type="text" id="act-title" placeholder="e.g., Museum Visit, Dinner Reservation" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Location / Station</label>
-            <input type="text" id="act-location" placeholder="e.g., Fujiyoshida" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Location</label>
+            <input type="text" id="act-location" placeholder="e.g., Downtown, Beach, Museum" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sakura-400" />
           </div>
 
           <div>
@@ -217,7 +205,7 @@
               <option value="food">Food & Cafe</option>
               <option value="transit">Transit</option>
               <option value="shopping">Shopping</option>
-              <option value="relax">Onsen / Relax</option>
+              <option value="relax">Relax</option>
             </select>
           </div>
 
@@ -264,7 +252,11 @@
 
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Ticket / QR Code (Optional)</label>
-            <input type="file" id="act-ticket-file" accept="image/*,application/pdf" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer bg-slate-50 border border-slate-200 rounded-xl p-1.5" />
+            <div class="grid grid-cols-1 gap-2">
+              <input type="text" id="act-ticket-label" placeholder="Custom ticket name (e.g., Stefan JR Pass)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input type="file" id="act-ticket-file" accept="image/*,application/pdf" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer bg-slate-50 border border-slate-200 rounded-xl p-1.5" />
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">You can select multiple files or add more tickets later (e.g., one PDF per person).</p>
           </div>
 
           <button type="submit" id="act-submit-btn" class="w-full py-3 rounded-2xl bg-sakura-500 hover:bg-sakura-600 text-white font-bold text-sm shadow-md transition tap-scale flex items-center justify-center gap-2">
@@ -325,6 +317,15 @@
           <div>
             <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Notes</label>
             <textarea id="hotel-notes" rows="2" placeholder="e.g., Private onsen / kashikiri-furo, tattoo-friendly notes" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Hotel Voucher / Tickets (Optional)</label>
+            <div class="grid grid-cols-1 gap-2">
+              <input type="text" id="hotel-ticket-label" placeholder="Custom name (e.g., Booking Confirmation)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <input type="file" id="hotel-ticket-file" accept="image/*,application/pdf" multiple class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer bg-slate-50 border border-slate-200 rounded-xl p-1.5" />
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1">You can attach multiple confirmations or add more later.</p>
           </div>
 
           <button type="submit" id="hotel-submit-btn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition tap-scale flex items-center justify-center gap-2">
@@ -541,227 +542,133 @@
         <div id="ticket-modal-body" class="max-h-[60vh] overflow-auto rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2"></div>
         <div class="mt-3 flex items-center justify-between gap-2">
           <button type="button" onclick="removeTicketFromCurrentModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition tap-scale">
-            Remove Ticket
+            Remove
           </button>
-          <button type="button" onclick="closeTicketModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition tap-scale">
-            Done
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="downloadCurrentTicket()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-bold transition tap-scale inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Save
+            </button>
+            <button type="button" onclick="closeTicketModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition tap-scale">
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== LIVE CURRENCY -> CAD CONVERTER MODAL ==================== -->
-    <div id="currency-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div class="w-full bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 id="currency-modal-title" class="text-base font-extrabold text-slate-900">JPY → CAD Converter</h2>
-            <p id="currency-rate-status" class="text-[11px] font-medium text-slate-500">Checking live rate...</p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="fetchLiveCurrencyRate(true)" aria-label="Refresh live rate" title="Refresh live rate" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition tap-scale">
-              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            </button>
-            <button type="button" onclick="closeCurrencyModal()" aria-label="Close converter" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition tap-scale">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
+    <!-- ==================== RENAME TICKET MODAL ==================== -->
+    <div id="ticket-name-modal" class="hidden absolute inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-xs bg-white rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up space-y-3">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Name this Ticket</h3>
+          <p id="ticket-name-modal-hint" class="text-[11px] text-slate-500 mt-0.5">This name will be used when saving or downloading.</p>
         </div>
-
-        <div class="space-y-3.5">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Trip Currency</label>
-            <select id="currency-code-select" onchange="handleCurrencyChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sakura-400">
-              <option value="JPY">JPY (¥) · Japanese Yen</option>
-              <option value="USD">USD ($) · US Dollar</option>
-              <option value="EUR">EUR (€) · Euro</option>
-              <option value="GBP">GBP (£) · British Pound</option>
-              <option value="MXN">MXN ($) · Mexican Peso</option>
-              <option value="KRW">KRW (₩) · South Korean Won</option>
-              <option value="THB">THB (฿) · Thai Baht</option>
-              <option value="AUD">AUD ($) · Australian Dollar</option>
-              <option value="NZD">NZD ($) · New Zealand Dollar</option>
-              <option value="CHF">CHF · Swiss Franc</option>
-              <option value="SGD">SGD ($) · Singapore Dollar</option>
-              <option value="HKD">HKD ($) · Hong Kong Dollar</option>
-              <option value="TWD">TWD (NT$) · Taiwan Dollar</option>
-              <option value="PHP">PHP (₱) · Philippine Peso</option>
-              <option value="VND">VND (₫) · Vietnamese Dong</option>
-              <option value="INR">INR (₹) · Indian Rupee</option>
-              <option value="CAD">CAD ($) · Canadian Dollar</option>
-            </select>
-          </div>
-
-          <div>
-            <label id="currency-amount-label" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Amount in JPY (¥)</label>
-            <input type="number" id="jpy-input" inputmode="decimal" value="1000" min="0" oninput="updateCurrencyConversion()" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sakura-400" />
-            <div id="currency-presets-container" class="flex flex-wrap gap-1.5 mt-2">
-              <!-- Populated by JS -->
-            </div>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Approx. Canadian Dollars</p>
-              <p id="cad-output" class="text-2xl font-extrabold tracking-tight text-emerald-400 mt-0.5 tabular-nums">$9.20 CAD</p>
-            </div>
-            <i data-lucide="arrow-left-right" class="w-5 h-5 text-slate-500"></i>
-          </div>
-
-          <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
-            <label id="currency-rate-label" for="jpy-rate-input" class="text-[11px] font-semibold text-slate-500 shrink-0">Rate (1 JPY → CAD)</label>
-            <input type="number" id="jpy-rate-input" step="0.0001" min="0.00001" value="0.0092" oninput="updateCurrencyRate()" class="w-24 px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-right text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
-          </div>
+        <input type="text" id="ticket-name-input" placeholder="e.g., Stefan Flight PDF" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="ticket-name-cancel-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition tap-scale">
+            Skip
+          </button>
+          <button type="button" id="ticket-name-confirm-btn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition tap-scale">
+            Save Ticket
+          </button>
         </div>
       </div>
     </div>
 
   </div>
 
-  <!-- Application Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    const LS_TRIPS_STORE = 'trip_companion_store_v1';
+    const LS_CURRENCY_STORE = 'trip_companion_currency_v1';
+    const LS_JPY_RATE = 'trip_companion_jpy_rate_v1';
 
-    // ==================== CORE STATE, DATA & THEMES ====================
-    const LS_TRIPS_STORE = 'tripcompanion_trips_store_v2';
+    const DEFAULT_STORE = {
+      activeTripId: 'trip-japan-2027',
+      trips: [
+        {
+          id: 'trip-japan-2027',
+          name: 'Japan 2027',
+          location: 'Japan',
+          emoji: '🌸',
+          startDate: '2027-03-23',
+          endDate: '2027-04-08',
+          cityChips: ['Tokyo', 'Kawaguchiko', 'Kyoto', 'Osaka'],
+          currencyCode: 'JPY',
+          hotels: [],
+          activities: [],
+          isDefault: true
+        }
+      ]
+    };
+
+    const CITY_THEMES = {
+      default: {
+        shellBg: '#f8fafc',
+        heroGradient: 'linear-gradient(135deg, #0f172a 0%, #312e81 100%)',
+        badge: 'bg-white/15 text-white border-white/25'
+      },
+      tokyo: {
+        shellBg: '#f8fafc',
+        heroGradient: 'linear-gradient(135deg, #0f172a 0%, #be123c 100%)',
+        badge: 'bg-rose-500/25 text-rose-100 border-rose-300/30'
+      },
+      kyoto: {
+        shellBg: '#fafaf9',
+        heroGradient: 'linear-gradient(135deg, #1c1917 0%, #9f1239 100%)',
+        badge: 'bg-amber-400/20 text-amber-100 border-amber-300/30'
+      },
+      osaka: {
+        shellBg: '#f8fafc',
+        heroGradient: 'linear-gradient(135deg, #1e1b4b 0%, #0369a1 100%)',
+        badge: 'bg-sky-400/20 text-sky-100 border-sky-300/30'
+      },
+      kawaguchiko: {
+        shellBg: '#f0f9ff',
+        heroGradient: 'linear-gradient(135deg, #0c4a6e 0%, #4338ca 100%)',
+        badge: 'bg-indigo-300/25 text-indigo-100 border-indigo-200/30'
+      }
+    };
 
     const CATEGORY_META = {
       sightseeing: { label: 'Sightseeing', icon: 'camera', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
       food: { label: 'Food & Cafe', icon: 'utensils', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
-      transit: { label: 'Transit', icon: 'train-front', badge: 'bg-violet-50 text-violet-700 border-violet-200' },
+      transit: { label: 'Transit', icon: 'train-front', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
       shopping: { label: 'Shopping', icon: 'shopping-bag', badge: 'bg-pink-50 text-pink-700 border-pink-200' },
-      relax: { label: 'Onsen / Relax', icon: 'sparkles', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+      relax: { label: 'Relax', icon: 'sparkles', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
     };
 
-    const CITY_THEMES = {
-      tokyo: {
-        shellBg: 'linear-gradient(180deg, #fce7f3 0%, #ede9fe 52%, #e0e7ff 100%)',
-        headerBg: 'rgba(255, 241, 246, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #312e81 0%, #581c87 55%, #be185d 100%)',
-        badge: 'bg-pink-400/25 text-pink-100 border-pink-300/40'
-      },
-      kawaguchiko: {
-        shellBg: 'linear-gradient(180deg, #dbeafe 0%, #cffafe 52%, #e0f2fe 100%)',
-        headerBg: 'rgba(239, 246, 255, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%)',
-        badge: 'bg-sky-300/25 text-sky-100 border-sky-200/40'
-      },
-      fujiyoshida: {
-        shellBg: 'linear-gradient(180deg, #e0f2fe 0%, #dbeafe 52%, #eef2ff 100%)',
-        headerBg: 'rgba(240, 249, 255, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #1e3a8a 0%, #3730a3 55%, #0369a1 100%)',
-        badge: 'bg-indigo-300/25 text-indigo-100 border-indigo-200/40'
-      },
-      hakone: {
-        shellBg: 'linear-gradient(180deg, #d1fae5 0%, #ccfbf1 52%, #ecfdf5 100%)',
-        headerBg: 'rgba(236, 253, 245, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #059669 100%)',
-        badge: 'bg-emerald-300/25 text-emerald-100 border-emerald-200/40'
-      },
-      shizuoka: {
-        shellBg: 'linear-gradient(180deg, #ecfccb 0%, #fef3c7 52%, #dcfce7 100%)',
-        headerBg: 'rgba(247, 254, 231, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #365314 0%, #15803d 55%, #ca8a04 100%)',
-        badge: 'bg-lime-300/25 text-lime-100 border-lime-200/40'
-      },
-      hamamatsu: {
-        shellBg: 'linear-gradient(180deg, #ffedd5 0%, #fef3c7 52%, #e0f2fe 100%)',
-        headerBg: 'rgba(255, 247, 237, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #7c2d12 0%, #c2410c 55%, #0284c7 100%)',
-        badge: 'bg-amber-300/25 text-amber-100 border-amber-200/40'
-      },
-      kyoto: {
-        shellBg: 'linear-gradient(180deg, #ffe4e6 0%, #ffedd5 52%, #fce7f3 100%)',
-        headerBg: 'rgba(255, 241, 242, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #881337 0%, #9f1239 50%, #c2410c 100%)',
-        badge: 'bg-rose-300/25 text-rose-100 border-rose-200/40'
-      },
-      osaka: {
-        shellBg: 'linear-gradient(180deg, #fef3c7 0%, #ffe4e6 52%, #fae8ff 100%)',
-        headerBg: 'rgba(255, 251, 235, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #701a75 0%, #be123c 55%, #d97706 100%)',
-        badge: 'bg-fuchsia-300/25 text-fuchsia-100 border-fuchsia-200/40'
-      },
-      default: {
-        shellBg: 'linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%)',
-        headerBg: 'rgba(255, 255, 255, 0.94)',
-        heroGradient: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%)',
-        badge: 'bg-white/15 text-slate-100 border-white/25'
-      }
+    const CURRENCY_META = {
+      JPY: { symbol: '¥', label: 'Japanese Yen (JPY)', defaultRate: 0.0092, presets: [500, 1000, 5000, 10000] },
+      USD: { symbol: '$', label: 'US Dollar (USD)', defaultRate: 1.38, presets: [10, 25, 50, 100] },
+      EUR: { symbol: '€', label: 'Euro (EUR)', defaultRate: 1.48, presets: [10, 25, 50, 100] }
     };
-
-    const DEFAULT_HOTELS = [
-      { id: 'stay-1', city: 'Tokyo', name: 'Shinjuku Blossom Hotel', checkIn: '2027-03-23', checkOut: '2027-03-25', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Shinjuku, Tokyo', notes: '' },
-      { id: 'stay-2', city: 'Kawaguchiko', name: 'Fuji Lakeside Ryokan', checkIn: '2027-03-25', checkOut: '2027-03-27', checkInTime: '15:00', checkOutTime: '10:00', notifyCheckInOut: true, address: 'Lake Kawaguchiko, Yamanashi', notes: '' },
-      { id: 'stay-3', city: 'Fujiyoshida', name: 'Honcho Stay Inn', checkIn: '2027-03-27', checkOut: '2027-03-28', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Fujiyoshida, Yamanashi', notes: '' },
-      { id: 'stay-4', city: 'Hakone', name: 'Hakone Cedar Onsen', checkIn: '2027-03-28', checkOut: '2027-03-30', checkInTime: '15:00', checkOutTime: '10:00', notifyCheckInOut: true, address: 'Hakone-Yumoto, Kanagawa', notes: '' },
-      { id: 'stay-5', city: 'Shizuoka', name: 'Shizuoka Station Hotel', checkIn: '2027-03-30', checkOut: '2027-04-01', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Aoi Ward, Shizuoka', notes: '' },
-      { id: 'stay-6', city: 'Hamamatsu', name: 'Hamamatsu Central Inn', checkIn: '2027-04-01', checkOut: '2027-04-02', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Naka Ward, Hamamatsu', notes: '' },
-      { id: 'stay-7', city: 'Kyoto', name: 'Kyoto Riverside Machiya', checkIn: '2027-04-02', checkOut: '2027-04-08', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Higashiyama Ward, Kyoto', notes: '' }
-    ];
-
-    const DEFAULT_ACTIVITIES = [
-      { id: 'act-1', date: '2027-03-23', time: '16:30', title: 'Arrive at Haneda & Check In', location: 'Shinjuku, Tokyo', category: 'transit', notes: 'Pick up Suica / eSIM activation', remindBefore: 30, remindCount: 1, bookingStatus: 'sightseeing', bookingSource: '', completed: false },
-      { id: 'act-2', date: '2027-03-23', time: '19:00', title: 'Omoide Yokocho Dinner', location: 'Shinjuku West Exit', category: 'food', notes: 'Yakitori alley stroll', remindBefore: 30, remindCount: 1, bookingStatus: 'sightseeing', bookingSource: '', completed: false },
-      { id: 'act-3', date: '2027-03-24', time: '09:30', title: 'Meiji Jingu Shrine & Yoyogi Park', location: 'Harajuku, Tokyo', category: 'sightseeing', notes: 'Morning walk before crowds', remindBefore: 60, remindCount: 1, bookingStatus: 'sightseeing', bookingSource: '', completed: false },
-      { id: 'act-4', date: '2027-03-24', time: '15:00', title: 'Shibuya Sky Sunset Slot', location: 'Shibuya Scramble Square', category: 'sightseeing', notes: 'Bring QR ticket', remindBefore: 30, remindCount: 1, bookingStatus: 'booked', bookingSource: 'Klook', completed: false }
-    ];
-
-    function createDefaultTripsState() {
-      return {
-        activeTripId: 'japan-2027',
-        trips: [
-          {
-            id: 'japan-2027',
-            name: 'Japan 2027',
-            location: 'Japan',
-            emoji: '🌸',
-            startDate: '2027-03-23',
-            endDate: '2027-04-08',
-            cityChips: ['Tokyo', 'Kawaguchiko', 'Fujiyoshida', 'Hakone', 'Shizuoka', 'Hamamatsu', 'Kyoto'],
-            currencyCode: 'JPY',
-            hotels: JSON.parse(JSON.stringify(DEFAULT_HOTELS)),
-            activities: JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES)),
-            isDefault: true
-          }
-        ]
-      };
-    }
 
     function loadStore() {
       try {
         const raw = localStorage.getItem(LS_TRIPS_STORE);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.trips) && parsed.trips.length > 0) {
-            return parsed;
-          }
+          if (parsed && Array.isArray(parsed.trips) && parsed.trips.length > 0) return parsed;
         }
-      } catch (e) {
-        console.warn('Could not load saved trips, using defaults:', e);
-      }
-      return createDefaultTripsState();
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STORE));
     }
 
     let store = loadStore();
-    let currentTab = 'today';
-    let addMode = 'activity';
     let isDropdownOpen = false;
     let editingActivityId = null;
     let editingHotelId = null;
 
-    function getActiveTrip() {
-      return store.trips.find(t => t.id === store.activeTripId) || store.trips[0];
+    function getTodayLocalISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
     }
 
-    function getTodayLocalISO() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    function getActiveTrip() {
+      return store.trips.find(t => t.id === store.activeTripId) || store.trips[0];
     }
 
     function getDefaultDateForTrip(trip) {
@@ -774,7 +681,7 @@
     let selectedDate = getDefaultDateForTrip(getActiveTrip());
 
     function escapeHtml(str) {
-      return String(str == null ? '' : str)
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -790,54 +697,135 @@
     }
 
     function getDatesInRange(startStr, endStr) {
-      const dates = [];
+      const out = [];
       const [sy, sm, sd] = startStr.split('-').map(Number);
       const [ey, em, ed] = endStr.split('-').map(Number);
       const cur = new Date(sy, sm - 1, sd);
       const end = new Date(ey, em - 1, ed);
-      let safety = 0;
-      while (cur <= end && safety < 366) {
+      while (cur <= end) {
         const y = cur.getFullYear();
         const m = String(cur.getMonth() + 1).padStart(2, '0');
         const d = String(cur.getDate()).padStart(2, '0');
-        dates.push(`${y}-${m}-${d}`);
+        out.push(`${y}-${m}-${d}`);
         cur.setDate(cur.getDate() + 1);
-        safety++;
       }
-      return dates;
+      return out;
     }
 
     function getHotelForDate(dateStr) {
       const trip = getActiveTrip();
-      if (!trip || !Array.isArray(trip.hotels)) return null;
-      return trip.hotels.find(h => dateStr >= h.checkIn && dateStr < h.checkOut)
-        || trip.hotels.find(h => dateStr === h.checkOut)
+      if (!trip) return null;
+      return (trip.hotels || []).find(h => dateStr >= h.checkIn && dateStr < h.checkOut)
+        || (trip.hotels || []).find(h => dateStr === h.checkIn)
         || null;
     }
 
-    function updateJSTClock() {
-      const el = document.getElementById('jst-clock');
-      if (!el) return;
-      const trip = getActiveTrip();
-      const isJapan = trip && /japan|tokyo|kyoto|osaka|hakone|kawaguchiko|fuji|shizuoka|hamamatsu/i.test(`${trip.name} ${trip.location}`);
-      const now = new Date();
-      if (isJapan) {
-        const timeStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false });
-        el.textContent = `${timeStr} JST`;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-message');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function flashSaveButton(btnId, originalHtml, savedLabel) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const originalClass = btn.className;
+      btn.disabled = true;
+      btn.className = 'w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2';
+      btn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i> ${savedLabel}`;
+      lucide.createIcons();
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.className = originalClass;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }, 1100);
+    }
+
+    function switchTab(tab) {
+      const todaySec = document.getElementById('tab-today');
+      const addSec = document.getElementById('tab-add');
+      const navToday = document.getElementById('nav-today');
+      const navAdd = document.getElementById('nav-add');
+      if (tab === 'today') {
+        todaySec.classList.remove('hidden');
+        addSec.classList.add('hidden');
+        navToday.classList.add('text-sakura-600');
+        navToday.classList.remove('text-slate-400');
+        navAdd.classList.add('text-slate-400');
+        navAdd.classList.remove('text-sakura-600');
+        const trip = getActiveTrip();
+        const todayISO = getTodayLocalISO();
+        if (trip && todayISO <= trip.endDate) {
+          selectedDate = todayISO;
+        }
+        renderDateStrip();
+        renderTodayView();
       } else {
-        const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-        el.textContent = `${timeStr} Local`;
+        todaySec.classList.add('hidden');
+        addSec.classList.remove('hidden');
+        navAdd.classList.add('text-sakura-600');
+        navAdd.classList.remove('text-slate-400');
+        navToday.classList.add('text-slate-400');
+        navToday.classList.remove('text-sakura-600');
+        renderSavedHotels();
       }
+      lucide.createIcons();
+    }
+
+    function switchAddMode(mode) {
+      const actForm = document.getElementById('form-activity');
+      const hotelForm = document.getElementById('form-hotel');
+      const actBtn = document.getElementById('toggle-activity-btn');
+      const hotelBtn = document.getElementById('toggle-hotel-btn');
+      if (mode === 'activity') {
+        actForm.classList.remove('hidden');
+        hotelForm.classList.add('hidden');
+        actBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 bg-white text-slate-900 shadow-sm';
+        hotelBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900';
+      } else {
+        actForm.classList.add('hidden');
+        hotelForm.classList.remove('hidden');
+        hotelBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 bg-white text-slate-900 shadow-sm';
+        actBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900';
+      }
+    }
+
+    function openAddActivityForCurrentDay() {
+      switchTab('add');
+      switchAddMode('activity');
+      const actDate = document.getElementById('act-date');
+      if (actDate) actDate.value = selectedDate;
+    }
+
+    function openAddHotelForCurrentDay() {
+      switchTab('add');
+      switchAddMode('hotel');
+      const hotelIn = document.getElementById('hotel-checkin');
+      if (hotelIn) hotelIn.value = selectedDate;
+    }
+
+    function setCityChip(city) {
+      const input = document.getElementById('hotel-city');
+      if (input) input.value = city;
     }
 
     function renderCityChips() {
       const container = document.getElementById('city-chips-container');
-      if (!container) return;
       const trip = getActiveTrip();
-      const chips = (trip && Array.isArray(trip.cityChips) && trip.cityChips.length > 0) ? trip.cityChips : [trip.location];
-      container.innerHTML = chips.map(city => `
-        <button type="button" onclick="setCityChip('${escapeHtml(city).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 border border-slate-200 transition">
-          ${escapeHtml(city)}
+      if (!container || !trip) return;
+      const chips = Array.isArray(trip.cityChips) ? trip.cityChips : [trip.location];
+      container.innerHTML = chips.map(c => `
+        <button type="button" onclick="setCityChip('${escapeHtml(c)}')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 border border-slate-200/80 transition">
+          ${escapeHtml(c)}
         </button>
       `).join('');
     }
@@ -848,25 +836,112 @@
       if (!list) return;
       if (countLabel) countLabel.textContent = `${store.trips.length} saved`;
       list.innerHTML = store.trips.map(t => {
-        const isActive = t.id === store.activeTripId;
-        const canDelete = store.trips.length > 1;
+        const active = t.id === store.activeTripId;
         return `
-          <div class="px-2">
-            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl ${isActive ? 'bg-sakura-50 border border-sakura-200/70' : 'hover:bg-slate-50'}">
-              <button type="button" onclick="selectTrip('${t.id}')" class="flex-1 min-w-0 text-left">
-                <p class="text-xs font-bold ${isActive ? 'text-sakura-600' : 'text-slate-800'} truncate">${escapeHtml(t.emoji || '✈️')} ${escapeHtml(t.name)}</p>
-                <p class="text-[10px] font-medium text-slate-500 truncate">${formatShortDate(t.startDate)} – ${formatShortDate(t.endDate)}</p>
-              </button>
-              ${canDelete ? `
-                <button type="button" onclick="deleteTrip('${t.id}', event)" aria-label="Delete trip" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition shrink-0">
-                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
-              ` : ''}
+          <div onclick="selectTrip('${t.id}')" class="px-3 py-2 flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 ${active ? 'bg-sakura-50/70' : ''}">
+            <div class="min-w-0">
+              <p class="text-xs font-bold ${active ? 'text-sakura-600' : 'text-slate-800'} truncate">${escapeHtml(t.emoji || '✈️')} ${escapeHtml(t.name)}</p>
+              <p class="text-[10px] text-slate-500">${formatShortDate(t.startDate)} – ${formatShortDate(t.endDate)}</p>
             </div>
+            ${store.trips.length > 1 ? `
+              <button type="button" onclick="deleteTrip('${t.id}', event)" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            ` : ''}
           </div>
         `;
       }).join('');
+    }
+
+    function startEditHotel(id) {
+      const trip = getActiveTrip();
+      const h = (trip.hotels || []).find(item => item.id === id);
+      if (!h) return;
+      editingHotelId = id;
+      switchTab('add');
+      switchAddMode('hotel');
+      document.getElementById('hotel-city').value = h.city || '';
+      document.getElementById('hotel-name').value = h.name || '';
+      document.getElementById('hotel-checkin').value = h.checkIn || '';
+      document.getElementById('hotel-checkout').value = h.checkOut || '';
+      document.getElementById('hotel-checkin-time').value = h.checkInTime || '15:00';
+      document.getElementById('hotel-checkout-time').value = h.checkOutTime || '11:00';
+      document.getElementById('hotel-notify').checked = h.notifyCheckInOut !== false;
+      document.getElementById('hotel-address').value = h.address || '';
+      document.getElementById('hotel-notes').value = h.notes || '';
+      document.getElementById('hotel-submit-btn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Update Stay';
+      document.getElementById('hotel-cancel-edit-btn').classList.remove('hidden');
       lucide.createIcons();
+    }
+
+    function cancelHotelEdit() {
+      editingHotelId = null;
+      document.getElementById('form-hotel').reset();
+      document.getElementById('hotel-checkin').value = selectedDate;
+      document.getElementById('hotel-submit-btn').innerHTML = '<i data-lucide="bed-double" class="w-4 h-4"></i> Save Stay';
+      document.getElementById('hotel-cancel-edit-btn').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function resetDemoData() {
+      store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+      selectedDate = getDefaultDateForTrip(getActiveTrip());
+      saveData();
+      renderTripHeader();
+      renderDateStrip();
+      renderTodayView();
+      renderSavedHotels();
+      showToast('Demo data reset');
+    }
+
+    function getActiveCurrencyCode() {
+      const trip = getActiveTrip();
+      return (trip && trip.currencyCode && CURRENCY_META[trip.currencyCode]) ? trip.currencyCode : 'JPY';
+    }
+
+    function getCurrencyStore() {
+      try {
+        return JSON.parse(localStorage.getItem(LS_CURRENCY_STORE) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCurrencyStore(obj) {
+      try { localStorage.setItem(LS_CURRENCY_STORE, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function getStoredRateEntry(code) {
+      const obj = getCurrencyStore();
+      if (obj[code] && obj[code].rate) return obj[code];
+      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
+      return { rate: meta.defaultRate, source: 'default', updatedAt: 0 };
+    }
+
+    function updateHeaderCurrencySymbol() {
+      const btn = document.getElementById('header-currency-btn');
+      if (!btn) return;
+      const code = getActiveCurrencyCode();
+      btn.textContent = (CURRENCY_META[code] || CURRENCY_META.JPY).symbol;
+    }
+
+    function syncCurrencyModalUI(code) {
+      const sel = document.getElementById('currency-code-select');
+      const rateIn = document.getElementById('jpy-rate-input');
+      if (sel) sel.value = code;
+      if (rateIn) rateIn.value = getStoredRateEntry(code).rate;
+    }
+
+    async function fetchLiveCurrencyRate() {
+      // Safe no-op fallback if modal isn't open
+    }
+
+    function updateJSTClock() {
+      // Removed duplicate clock
+    }
+
+    function syncAllNativeNotifications() {
+      // Safe placeholder for Capacitor LocalNotifications sync
     }
 
     function renderTripHeader() {
@@ -1176,6 +1251,16 @@
                     <i data-lucide="navigation" class="w-3 h-3"></i> Open in Maps
                   </a>
                 ` : ''}
+                <div class="flex flex-wrap items-center gap-1.5 mt-3">
+                  ${getItemTickets(hotel).map(t => `
+                    <button type="button" onclick="openTicketModal('hotel', '${hotel.id}', '${t.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-[10px] font-bold text-white border border-white/25 transition tap-scale">
+                      <i data-lucide="ticket" class="w-3 h-3"></i> ${escapeHtml(t.name)}
+                    </button>
+                  `).join('')}
+                  <button type="button" onclick="triggerQuickTicketUpload('hotel', '${hotel.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-white/90 border border-white/20 transition tap-scale">
+                    <i data-lucide="paperclip" class="w-3 h-3"></i> + Ticket
+                  </button>
+                </div>
               </div>
             `;
           } else {
@@ -1257,15 +1342,14 @@
                       }">
                         <i data-lucide="${remindLabel ? 'bell' : 'bell-off'}" class="w-2.5 h-2.5"></i> ${remindLabel || 'Off'}
                       </button>
-                      ${act.ticketData ? `
-                        <button type="button" onclick="openTicketModal('${act.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                          <i data-lucide="ticket" class="w-2.5 h-2.5"></i> View Ticket
+                      ${getItemTickets(act).map(t => `
+                        <button type="button" onclick="openTicketModal('activity', '${act.id}', '${t.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                          <i data-lucide="ticket" class="w-2.5 h-2.5"></i> ${escapeHtml(t.name)}
                         </button>
-                      ` : `
-                        <button type="button" onclick="triggerQuickTicketUpload('${act.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700">
-                          <i data-lucide="paperclip" class="w-2.5 h-2.5"></i> Ticket
-                        </button>
-                      `}
+                      `).join('')}
+                      <button type="button" onclick="triggerQuickTicketUpload('activity', '${act.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700">
+                        <i data-lucide="paperclip" class="w-2.5 h-2.5"></i> + Ticket
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1298,6 +1382,16 @@
               </div>
               <p class="text-xs font-bold text-slate-900 mt-1 truncate">${escapeHtml(h.name)}</p>
               <p class="text-[10px] text-slate-500 mt-0.5">In: ${escapeHtml(h.checkInTime || '15:00')} · Out: ${escapeHtml(h.checkOutTime || '11:00')}</p>
+              <div class="flex flex-wrap items-center gap-1 mt-1.5">
+                ${getItemTickets(h).map(t => `
+                  <button type="button" onclick="openTicketModal('hotel', '${h.id}', '${t.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <i data-lucide="ticket" class="w-2.5 h-2.5"></i> ${escapeHtml(t.name)}
+                  </button>
+                `).join('')}
+                <button type="button" onclick="triggerQuickTicketUpload('hotel', '${h.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700">
+                  <i data-lucide="paperclip" class="w-2.5 h-2.5"></i> + Ticket
+                </button>
+              </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="startEditHotel('${h.id}')" aria-label="Edit hotel" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
@@ -1372,49 +1466,56 @@
       const bookingStatus = document.getElementById('act-booking-status').value;
       const bookingSource = document.getElementById('act-booking-source').value.trim();
       const fileInput = document.getElementById('act-ticket-file');
-      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+      const customLabelInput = document.getElementById('act-ticket-label');
+      const customLabel = customLabelInput ? customLabelInput.value.trim() : '';
+      const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
 
       if (!date || !title) return;
 
-      const finalize = (ticketData, ticketName, ticketType) => {
+      // Prevent duplicate / overlapping activity at the exact same date & time
+      const conflictingAct = (trip.activities || []).find(a =>
+        a.id !== editingActivityId && a.date === date && a.time === time
+      );
+      if (conflictingAct) {
+        showToast(`Time conflict: "${conflictingAct.title}" is already at ${time}`);
+        return;
+      }
+
+      const finalize = (uploadedTickets) => {
         if (editingActivityId) {
           const existing = (trip.activities || []).find(a => a.id === editingActivityId);
           if (existing) {
             Object.assign(existing, { date, time, title, location, category, remindBefore, remindCount, notes, bookingStatus, bookingSource });
-            if (ticketData) {
-              existing.ticketData = ticketData;
-              existing.ticketName = ticketName;
-              existing.ticketType = ticketType;
+            if (uploadedTickets && uploadedTickets.length > 0) {
+              existing.tickets = [...getItemTickets(existing), ...uploadedTickets];
             }
           }
           cancelActivityEdit();
-          showToast('Activity updated!');
+          flashSaveButton('act-submit-btn', '<i data-lucide="plus-circle" class="w-4 h-4"></i> Save Activity', 'Activity Updated!');
+          showToast('✓ Activity updated');
         } else {
           trip.activities.push({
             id: 'act-' + Date.now(),
             date, time, title, location, category, remindBefore, remindCount, notes, bookingStatus, bookingSource,
-            ticketData: ticketData || null,
-            ticketName: ticketName || null,
-            ticketType: ticketType || null,
+            tickets: uploadedTickets || [],
             completed: false
           });
           document.getElementById('form-activity').reset();
           document.getElementById('act-date').value = date;
           document.getElementById('act-time').value = '10:00';
-          showToast('Activity saved!');
+          flashSaveButton('act-submit-btn', '<i data-lucide="plus-circle" class="w-4 h-4"></i> Save Activity', 'Activity Saved!');
+          showToast('✓ Activity saved');
         }
         selectedDate = date;
         saveData();
         renderDateStrip();
-        switchTab('today');
+        setTimeout(() => switchTab('today'), 900);
       };
 
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = (evt) => finalize(evt.target.result, file.name, file.type);
-        reader.readAsDataURL(file);
+      if (files.length > 0) {
+        readFilesAsTickets(files, customLabel).then(finalize);
       } else {
-        finalize(null, null, null);
+        finalize([]);
       }
     }
 
@@ -1462,6 +1563,10 @@
       const notifyCheckInOut = document.getElementById('hotel-notify').checked;
       const address = document.getElementById('hotel-address').value.trim();
       const notes = document.getElementById('hotel-notes').value.trim();
+      const fileInput = document.getElementById('hotel-ticket-file');
+      const customLabelInput = document.getElementById('hotel-ticket-label');
+      const customLabel = customLabelInput ? customLabelInput.value.trim() : '';
+      const files = fileInput && fileInput.files ? Array.from(fileInput.files) : [];
 
       if (!city || !name || !checkIn || !checkOut) return;
       if (checkOut < checkIn) {
@@ -1469,209 +1574,55 @@
         return;
       }
 
-      if (editingHotelId) {
-        const existing = (trip.hotels || []).find(h => h.id === editingHotelId);
-        if (existing) {
-          Object.assign(existing, { city, name, checkIn, checkOut, checkInTime, checkOutTime, notifyCheckInOut, address, notes });
-        }
-        cancelHotelEdit();
-        showToast('Hotel updated!');
-      } else {
-        trip.hotels.push({
-          id: 'stay-' + Date.now(),
-          city, name, checkIn, checkOut, checkInTime, checkOutTime, notifyCheckInOut, address, notes
-        });
-        document.getElementById('form-hotel').reset();
-        document.getElementById('hotel-checkin').value = checkIn;
-        showToast('Stay saved!');
-      }
-
-      if (Array.isArray(trip.cityChips) && !trip.cityChips.includes(city)) {
-        trip.cityChips.push(city);
-      }
-      saveData();
-      renderCityChips();
-      renderSavedHotels();
-      renderTodayView();
-    }
-
-    function startEditHotel(id) {
-      const trip = getActiveTrip();
-      const h = (trip.hotels || []).find(item => item.id === id);
-      if (!h) return;
-      editingHotelId = id;
-      switchTab('add');
-      switchAddMode('hotel');
-      document.getElementById('hotel-city').value = h.city || '';
-      document.getElementById('hotel-name').value = h.name || '';
-      document.getElementById('hotel-checkin').value = h.checkIn || '';
-      document.getElementById('hotel-checkout').value = h.checkOut || '';
-      document.getElementById('hotel-checkin-time').value = h.checkInTime || '15:00';
-      document.getElementById('hotel-checkout-time').value = h.checkOutTime || '11:00';
-      document.getElementById('hotel-notify').checked = h.notifyCheckInOut !== false;
-      document.getElementById('hotel-address').value = h.address || '';
-      document.getElementById('hotel-notes').value = h.notes || '';
-      document.getElementById('hotel-submit-btn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Update Stay';
-      document.getElementById('hotel-cancel-edit-btn').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function cancelHotelEdit() {
-      editingHotelId = null;
-      document.getElementById('form-hotel').reset();
-      document.getElementById('hotel-checkin').value = selectedDate;
-      document.getElementById('hotel-submit-btn').innerHTML = '<i data-lucide="bed-double" class="w-4 h-4"></i> Save Stay';
-      document.getElementById('hotel-cancel-edit-btn').classList.add('hidden');
-      lucide.createIcons();
-    }
-
-    // ==================== CURRENCY CONVERTER HELPERS ====================
-    const LS_CURRENCY_STORE = 'tripcompanion_currency_rates_v1';
-    const LS_JPY_RATE = 'tripcompanion_jpy_cad_rate';
-
-    const CURRENCY_META = {
-      JPY: { symbol: '¥', defaultRate: 0.0092, presets: [500, 1000, 2500, 5000, 10000] },
-      USD: { symbol: '$', defaultRate: 1.39, presets: [10, 25, 50, 100, 200] },
-      EUR: { symbol: '€', defaultRate: 1.50, presets: [10, 25, 50, 100, 200] },
-      GBP: { symbol: '£', defaultRate: 1.76, presets: [10, 25, 50, 100, 200] },
-      MXN: { symbol: '$', defaultRate: 0.070, presets: [100, 250, 500, 1000, 2000] },
-      KRW: { symbol: '₩', defaultRate: 0.0010, presets: [5000, 10000, 25000, 50000, 100000] },
-      THB: { symbol: '฿', defaultRate: 0.041, presets: [100, 300, 500, 1000, 2000] },
-      AUD: { symbol: '$', defaultRate: 0.90, presets: [10, 25, 50, 100, 200] },
-      NZD: { symbol: '$', defaultRate: 0.82, presets: [10, 25, 50, 100, 200] },
-      CHF: { symbol: 'Fr', defaultRate: 1.58, presets: [10, 25, 50, 100, 200] },
-      SGD: { symbol: '$', defaultRate: 1.04, presets: [10, 25, 50, 100, 200] },
-      HKD: { symbol: '$', defaultRate: 0.18, presets: [50, 100, 250, 500, 1000] },
-      TWD: { symbol: 'NT$', defaultRate: 0.043, presets: [100, 300, 500, 1000, 2000] },
-      PHP: { symbol: '₱', defaultRate: 0.024, presets: [100, 500, 1000, 2500, 5000] },
-      VND: { symbol: '₫', defaultRate: 0.000055, presets: [50000, 100000, 250000, 500000, 1000000] },
-      INR: { symbol: '₹', defaultRate: 0.016, presets: [100, 500, 1000, 2500, 5000] },
-      CAD: { symbol: '$', defaultRate: 1.0, presets: [10, 25, 50, 100, 200] }
-    };
-
-    function detectCurrencyForTrip(trip) {
-      if (trip && trip.currencyCode && CURRENCY_META[trip.currencyCode]) {
-        return trip.currencyCode;
-      }
-      const text = `${trip ? trip.name : ''} ${trip ? trip.location : ''}`.toLowerCase();
-      if (/japan|tokyo|kyoto|osaka|hakone|kawaguchiko|fuji|shizuoka|hamamatsu/.test(text)) return 'JPY';
-      if (/mexico|cancun|cabo|playa/.test(text)) return 'MXN';
-      if (/europe|italy|france|spain|germany|portugal|greece|rome|paris|madrid/.test(text)) return 'EUR';
-      if (/uk|london|england|scotland|britain/.test(text)) return 'GBP';
-      if (/korea|seoul|busan/.test(text)) return 'KRW';
-      if (/thailand|bangkok|phuket/.test(text)) return 'THB';
-      if (/australia|sydney|melbourne/.test(text)) return 'AUD';
-      if (/usa|united states|san diego|new york|florida|disney|hawaii|vegas|california/.test(text)) return 'USD';
-      if (/canada|toronto|vancouver|winnipeg|montreal/.test(text)) return 'CAD';
-      return 'JPY';
-    }
-
-    function getCurrencyStore() {
-      try {
-        const raw = localStorage.getItem(LS_CURRENCY_STORE);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return {};
-    }
-
-    function saveCurrencyStore(obj) {
-      try {
-        localStorage.setItem(LS_CURRENCY_STORE, JSON.stringify(obj));
-      } catch (e) {}
-    }
-
-    function getStoredRateEntry(code) {
-      if (code === 'CAD') return { rate: 1, source: 'default', updatedAt: null };
-      const storeObj = getCurrencyStore();
-      if (storeObj[code] && storeObj[code].rate) return storeObj[code];
-      if (code === 'JPY') {
-        const legacy = parseFloat(localStorage.getItem(LS_JPY_RATE));
-        if (!isNaN(legacy) && legacy > 0) return { rate: legacy, source: 'manual', updatedAt: null };
-      }
-      const fallback = CURRENCY_META[code] ? CURRENCY_META[code].defaultRate : 1;
-      return { rate: fallback, source: 'default', updatedAt: null };
-    }
-
-    function getActiveCurrencyCode() {
-      return detectCurrencyForTrip(getActiveTrip());
-    }
-
-    function updateHeaderCurrencySymbol() {
-      const btn = document.getElementById('header-currency-btn');
-      if (!btn) return;
-      const code = getActiveCurrencyCode();
-      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
-      btn.textContent = meta.symbol.length > 2 ? code : meta.symbol;
-      btn.title = `${code} to CAD Converter`;
-    }
-
-    function renderCurrencyPresets(code) {
-      const container = document.getElementById('currency-presets-container');
-      if (!container) return;
-      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
-      container.innerHTML = meta.presets.map(amt => `
-        <button type="button" onclick="setJpyPreset(${amt})" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-sakura-50 hover:text-sakura-600 text-slate-600 border border-slate-200 transition">
-          ${meta.symbol}${amt.toLocaleString()}
-        </button>
-      `).join('');
-    }
-
-    function syncCurrencyModalUI(code) {
-      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
-      document.getElementById('currency-code-select').value = code;
-      document.getElementById('currency-modal-title').textContent = `${code} → CAD Converter`;
-      document.getElementById('currency-amount-label').textContent = `Amount in ${code} (${meta.symbol})`;
-      document.getElementById('currency-rate-label').textContent = `Rate (1 ${code} → CAD)`;
-      renderCurrencyPresets(code);
-
-      const entry = getStoredRateEntry(code);
-      document.getElementById('jpy-rate-input').value = entry.rate;
-      const statusEl = document.getElementById('currency-rate-status');
-      if (code === 'CAD') {
-        statusEl.textContent = 'Local currency is already CAD (1:1)';
-      } else if (entry.source === 'live' && entry.updatedAt) {
-        statusEl.textContent = `Live rate · Updated ${new Date(entry.updatedAt).toLocaleDateString()}`;
-      } else if (entry.source === 'manual') {
-        statusEl.textContent = 'Using your manual saved rate';
-      } else {
-        statusEl.textContent = 'Using default rate (tap refresh for live)';
-      }
-
-      updateCurrencyConversion();
-    }
-
-    async function fetchLiveCurrencyRate(showFeedback = false) {
-      const code = document.getElementById('currency-code-select').value || getActiveCurrencyCode();
-      const statusEl = document.getElementById('currency-rate-status');
-      if (code === 'CAD') {
-        syncCurrencyModalUI('CAD');
+      // Prevent overlapping hotel stays (allow same-day check-out -> check-in handoff)
+      const conflictingHotel = (trip.hotels || []).find(h =>
+        h.id !== editingHotelId && checkIn < h.checkOut && checkOut > h.checkIn
+      );
+      if (conflictingHotel) {
+        showToast(`Dates overlap with "${conflictingHotel.name}" (${formatShortDate(conflictingHotel.checkIn)} – ${formatShortDate(conflictingHotel.checkOut)})`);
         return;
       }
 
-      statusEl.textContent = 'Fetching live rate...';
-      try {
-        const res = await fetch(`https://open.er-api.com/v6/latest/${encodeURIComponent(code)}`);
-        if (!res.ok) throw new Error('Network error');
-        const data = await res.json();
-        const cadRate = data && data.rates && data.rates.CAD;
-        if (!cadRate || isNaN(cadRate)) throw new Error('Missing CAD rate');
+      const finalizeHotel = (uploadedTickets) => {
+        if (editingHotelId) {
+          const existing = (trip.hotels || []).find(h => h.id === editingHotelId);
+          if (existing) {
+            Object.assign(existing, { city, name, checkIn, checkOut, checkInTime, checkOutTime, notifyCheckInOut, address, notes });
+            if (uploadedTickets && uploadedTickets.length > 0) {
+              existing.tickets = [...getItemTickets(existing), ...uploadedTickets];
+            }
+          }
+          cancelHotelEdit();
+          flashSaveButton('hotel-submit-btn', '<i data-lucide="bed-double" class="w-4 h-4"></i> Save Stay', 'Hotel / Stay Updated!');
+          showToast('✓ Hotel / stay updated');
+        } else {
+          trip.hotels.push({
+            id: 'stay-' + Date.now(),
+            city, name, checkIn, checkOut, checkInTime, checkOutTime, notifyCheckInOut, address, notes,
+            tickets: uploadedTickets || []
+          });
+          document.getElementById('form-hotel').reset();
+          document.getElementById('hotel-checkin').value = checkIn;
+          flashSaveButton('hotel-submit-btn', '<i data-lucide="bed-double" class="w-4 h-4"></i> Save Stay', 'Hotel / Stay Saved!');
+          showToast('✓ Hotel / stay saved');
+        }
 
-        const rounded = Number(cadRate.toPrecision(5));
-        const storeObj = getCurrencyStore();
-        storeObj[code] = { rate: rounded, source: 'live', updatedAt: Date.now() };
-        saveCurrencyStore(storeObj);
-        if (code === 'JPY') localStorage.setItem(LS_JPY_RATE, String(rounded));
+        if (Array.isArray(trip.cityChips) && !trip.cityChips.includes(city)) {
+          trip.cityChips.push(city);
+        }
+        selectedDate = checkIn;
+        saveData();
+        renderCityChips();
+        renderDateStrip();
+        renderSavedHotels();
+        renderTodayView();
+        setTimeout(() => switchTab('today'), 900);
+      };
 
-        document.getElementById('jpy-rate-input').value = rounded;
-        statusEl.textContent = `Live rate · Updated just now`;
-        updateCurrencyConversion();
-        if (showFeedback) showToast(`Live ${code}→CAD rate updated!`);
-      } catch (e) {
-        const entry = getStoredRateEntry(code);
-        statusEl.textContent = entry.source === 'live'
-          ? 'Offline · Using last saved live rate'
-          : 'Offline/no data · Using manual rate';
-        if (showFeedback) showToast('Could not fetch live rate; using saved rate');
+      if (files.length > 0) {
+        readFilesAsTickets(files, customLabel).then(finalizeHotel);
+      } else {
+        finalizeHotel([]);
       }
     }
 
@@ -1778,220 +1729,365 @@
         dot.classList.remove('hidden');
       }
     }
-
-    function requestNotificationPermission() {
-      if (!('Notification' in window)) {
-        showToast('Using in-app reminder banners');
-        return;
-      }
-      Notification.requestPermission().then(() => {
-        updateNotifPermissionUI();
-        if (Notification.permission === 'granted') {
-          showToast('Notifications enabled!');
-        }
-      });
-    }
-
-    function triggerTestNotification() {
-      const trip = getActiveTrip();
-      const firstAct = trip.activities[0];
-      const title = firstAct ? `Reminder: ${firstAct.title}` : `Reminder: ${trip.name}`;
-      const body = firstAct ? `Starts in 30 mins (${firstAct.time}) at ${firstAct.location || trip.location}` : 'Your upcoming activity is starting soon!';
-      fireReminderAlert(title, body);
-    }
-
-    function fireReminderAlert(title, body) {
+    async function fireReminderAlert(title, body) {
       showToast(`${title} — ${body}`);
+      const LocalNotifications = window.Capacitor?.Plugins?.LocalNotifications;
+      if (LocalNotifications) {
+        try {
+          let perm = await LocalNotifications.checkPermissions();
+          if (perm.display !== 'granted') {
+            perm = await LocalNotifications.requestPermissions();
+          }
+          if (perm.display === 'granted') {
+            await LocalNotifications.schedule({
+              notifications: [{
+                id: Math.floor(Math.random() * 2147483647),
+                title,
+                body,
+                schedule: { at: new Date(Date.now() + 1000) }
+              }]
+            });
+            return;
+          }
+        } catch (e) {
+          console.warn('LocalNotification error:', e);
+        }
+      }
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
           new Notification(title, { body });
         } catch (e) {
-          // Fallback to toast already shown
+          console.warn('Web Notification error:', e);
         }
       }
     }
 
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-message');
-      if (!toast || !msgEl) return;
-      msgEl.textContent = msg;
-      toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
-      }, 2800);
-    }
+    // Ticket Viewer & Quick-Upload (Multi-ticket support for Activities & Hotels)
+    let currentTicketContext = null; // { itemType: 'activity'|'hotel', itemId, ticketId }
 
-    // Navigation & Tab Controls
-    function switchTab(tab) {
-      currentTab = tab;
-      const todaySection = document.getElementById('tab-today');
-      const addSection = document.getElementById('tab-add');
-      const navToday = document.getElementById('nav-today');
-      const navAdd = document.getElementById('nav-add');
-
-      if (tab === 'today') {
-        todaySection.classList.remove('hidden');
-        addSection.classList.add('hidden');
-        navToday.classList.add('text-sakura-600');
-        navToday.classList.remove('text-slate-400');
-        navAdd.classList.remove('text-sakura-600');
-        navAdd.classList.add('text-slate-400');
-        renderTodayView();
-      } else {
-        todaySection.classList.add('hidden');
-        addSection.classList.remove('hidden');
-        navAdd.classList.add('text-sakura-600');
-        navAdd.classList.remove('text-slate-400');
-        navToday.classList.remove('text-sakura-600');
-        navToday.classList.add('text-slate-400');
-        renderSavedHotels();
+    function getItemTickets(item) {
+      if (!item) return [];
+      if (Array.isArray(item.tickets) && item.tickets.length > 0) return item.tickets;
+      if (item.ticketData) {
+        return [{
+          id: 'legacy-' + (item.id || '0'),
+          name: item.ticketName || 'Ticket',
+          type: item.ticketType || (item.ticketData.startsWith('data:application/pdf') ? 'application/pdf' : 'image/png'),
+          data: item.ticketData
+        }];
       }
-      lucide.createIcons();
+      return [];
     }
 
-    function switchAddMode(mode) {
-      addMode = mode;
-      const actForm = document.getElementById('form-activity');
-      const hotelForm = document.getElementById('form-hotel');
-      const actBtn = document.getElementById('toggle-activity-btn');
-      const hotelBtn = document.getElementById('toggle-hotel-btn');
-
-      if (mode === 'activity') {
-        actForm.classList.remove('hidden');
-        hotelForm.classList.add('hidden');
-        actBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-        actBtn.classList.remove('text-slate-600');
-        hotelBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-        hotelBtn.classList.add('text-slate-600');
-      } else {
-        actForm.classList.add('hidden');
-        hotelForm.classList.remove('hidden');
-        hotelBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
-        hotelBtn.classList.remove('text-slate-600');
-        actBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
-        actBtn.classList.add('text-slate-600');
-      }
-    }
-
-    function openAddActivityForCurrentDay() {
-      switchTab('add');
-      switchAddMode('activity');
-      document.getElementById('act-date').value = selectedDate;
-    }
-
-    function openAddHotelForCurrentDay() {
-      switchTab('add');
-      switchAddMode('hotel');
-      document.getElementById('hotel-checkin').value = selectedDate;
-    }
-
-    function setCityChip(city) {
-      const input = document.getElementById('hotel-city');
-      if (input) input.value = city;
-    }
-
-    function resetDemoData() {
-      store = createDefaultTripsState();
-      selectedDate = getDefaultDateForTrip(getActiveTrip());
-      saveData();
-      renderTripHeader();
-      renderDateStrip();
-      renderTodayView();
-      renderSavedHotels();
-      showToast('Demo data restored');
-    }
-
-    // Ticket Viewer & Quick-Upload
-    let currentTicketActivityId = null;
-
-    function openTicketModal(activityId) {
+    function getTicketOwner(itemType, itemId) {
       const trip = getActiveTrip();
-      const act = trip.activities.find(a => a.id === activityId);
-      if (!act || !act.ticketData) return;
-      currentTicketActivityId = activityId;
+      if (!trip) return null;
+      return itemType === 'hotel'
+        ? (trip.hotels || []).find(h => h.id === itemId)
+        : (trip.activities || []).find(a => a.id === itemId);
+    }
 
-      document.getElementById('ticket-modal-title').textContent = act.title;
-      document.getElementById('ticket-modal-subtitle').textContent = act.ticketName || 'Attached Ticket';
-      const body = document.getElementById('ticket-modal-body');
+    function ensureExtension(displayName, originalName, mimeType) {
+      const clean = (displayName || originalName || 'ticket').trim().replace(/[\\/:*?"<>|]/g, '-');
+      const hasExt = /\.[a-z0-9]{2,5}$/i.test(clean);
+      if (hasExt) return clean;
+      if (originalName && /\.[a-z0-9]{2,5}$/i.test(originalName)) {
+        const ext = originalName.slice(originalName.lastIndexOf('.'));
+        return `${clean}${ext}`;
+      }
+      const fallbackExt = (mimeType && mimeType.includes('pdf')) ? '.pdf' : '.png';
+      return `${clean}${fallbackExt}`;
+    }
 
-      if (act.ticketType && act.ticketType.includes('pdf')) {
-        body.innerHTML = `<iframe src="${act.ticketData}" class="w-full h-72 rounded-xl border-0"></iframe>`;
-      } else {
-        body.innerHTML = `<img src="${act.ticketData}" alt="Ticket" class="max-w-full max-h-[55vh] rounded-xl object-contain" />`;
+    function promptTicketName(defaultName, hintText) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('ticket-name-modal');
+        const input = document.getElementById('ticket-name-input');
+        const hint = document.getElementById('ticket-name-modal-hint');
+        const okBtn = document.getElementById('ticket-name-confirm-btn');
+        const cancelBtn = document.getElementById('ticket-name-cancel-btn');
+
+        if (!modal || !input || !okBtn || !cancelBtn) {
+          resolve(defaultName);
+          return;
+        }
+
+        const baseName = defaultName.replace(/\.[a-z0-9]{2,5}$/i, '');
+        input.value = baseName;
+        if (hint) hint.textContent = hintText || 'This name will be used when saving or downloading.';
+        modal.classList.remove('hidden');
+        setTimeout(() => { input.focus(); input.select(); }, 50);
+
+        const cleanup = (val) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          input.onkeydown = null;
+          resolve(val && val.trim() ? val.trim() : baseName);
+        };
+
+        okBtn.onclick = () => cleanup(input.value);
+        cancelBtn.onclick = () => cleanup(baseName);
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            cleanup(input.value);
+          } else if (e.key === 'Escape') {
+            cleanup(baseName);
+          }
+        };
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (evt) => resolve(evt.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function readFilesAsTickets(files, customLabel) {
+      const results = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const data = await readFileAsDataUrl(file);
+        const suggested = customLabel
+          ? (files.length > 1 ? `${customLabel} ${i + 1}` : customLabel)
+          : file.name;
+        const chosenName = ensureExtension(suggested, file.name, file.type);
+        results.push({
+          id: 'tkt-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+          name: chosenName,
+          type: file.type || (chosenName.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/png'),
+          data
+        });
+      }
+      return results;
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/pdf';
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new Blob([bytes], { type: mime });
+    }
+
+    function getCurrentActiveTicket() {
+      if (!currentTicketContext) return null;
+      const owner = getTicketOwner(currentTicketContext.itemType, currentTicketContext.itemId);
+      if (!owner) return null;
+      const tickets = getItemTickets(owner);
+      const ticket = tickets.find(t => t.id === currentTicketContext.ticketId) || tickets[0];
+      return ticket ? { owner, ticket } : null;
+    }
+
+    async function openPdfTicketExternal() {
+      const found = getCurrentActiveTicket();
+      if (!found) return;
+      const { owner, ticket } = found;
+      const fileName = ensureExtension(ticket.name, ticket.name, 'application/pdf');
+      try {
+        const blob = dataUrlToBlob(ticket.data);
+
+        // Android / Capacitor WebView: use native share sheet to open with PDF viewer
+        if (navigator.canShare) {
+          const file = new File([blob], fileName, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: fileName || owner.title || owner.name, files: [file] });
+            return;
+          }
+        }
+
+        // Desktop browser fallback: open Blob URL in a new tab or download
+        const blobUrl = URL.createObjectURL(blob);
+        const win = window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        showToast('Could not open PDF ticket');
+      }
+    }
+
+    async function downloadCurrentTicket() {
+      const found = getCurrentActiveTicket();
+      if (!found) return;
+      const { ticket } = found;
+
+      const isPdf = (ticket.type && ticket.type.includes('pdf'))
+        || (ticket.data && ticket.data.startsWith('data:application/pdf'))
+        || (ticket.name && ticket.name.toLowerCase().endsWith('.pdf'));
+      const mimeType = ticket.type || (isPdf ? 'application/pdf' : 'image/png');
+      const fileName = ensureExtension(ticket.name, ticket.name, mimeType);
+
+      try {
+        const blob = dataUrlToBlob(ticket.data);
+
+        // Android / Capacitor WebView: use native share sheet to save to Files/Photos
+        if (navigator.canShare) {
+          const file = new File([blob], fileName, { type: mimeType });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ title: fileName, files: [file] });
+            showToast(`Saved "${fileName}"!`);
+            return;
+          }
+        }
+
+        // Desktop browser fallback: direct download
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        showToast(`Downloaded "${fileName}"!`);
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        showToast('Could not save ticket');
+      }
+    }
+
+    function openTicketModal(itemType, itemId, ticketId) {
+      const owner = getTicketOwner(itemType, itemId);
+      if (!owner) return;
+      const tickets = getItemTickets(owner);
+      const ticket = tickets.find(t => t.id === ticketId) || tickets[0];
+      if (!ticket) return;
+
+      currentTicketContext = { itemType, itemId, ticketId: ticket.id };
+
+      const titleEl = document.getElementById('ticket-modal-title');
+      const subEl = document.getElementById('ticket-modal-subtitle');
+      const bodyEl = document.getElementById('ticket-modal-body');
+      const modal = document.getElementById('ticket-modal');
+
+      if (titleEl) titleEl.textContent = ticket.name || 'Ticket';
+      if (subEl) subEl.textContent = owner.title || owner.name || 'Attached ticket';
+
+      const isPdf = (ticket.type && ticket.type.includes('pdf'))
+        || (ticket.data && ticket.data.startsWith('data:application/pdf'))
+        || (ticket.name && ticket.name.toLowerCase().endsWith('.pdf'));
+
+      if (bodyEl) {
+        if (isPdf) {
+          bodyEl.innerHTML = `
+            <div class="py-8 px-4 text-center space-y-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto border border-indigo-200/70">
+                <i data-lucide="file-text" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-800">${escapeHtml(ticket.name || 'PDF Ticket')}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Tap below to open in your PDF viewer or save it to your phone.</p>
+              </div>
+              <button type="button" onclick="openPdfTicketExternal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition tap-scale">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open PDF
+              </button>
+            </div>
+          `;
+        } else {
+          bodyEl.innerHTML = `<img src="${ticket.data}" alt="Ticket ${escapeHtml(ticket.name || '')}" class="max-w-full max-h-[55vh] rounded-xl object-contain" />`;
+        }
       }
 
-      document.getElementById('ticket-modal').classList.remove('hidden');
+      if (modal) modal.classList.remove('hidden');
       lucide.createIcons();
     }
 
     function closeTicketModal() {
-      currentTicketActivityId = null;
-      document.getElementById('ticket-modal').classList.add('hidden');
+      currentTicketContext = null;
+      const modal = document.getElementById('ticket-modal');
+      if (modal) modal.classList.add('hidden');
     }
 
     function removeTicketFromCurrentModal() {
-      if (!currentTicketActivityId) return;
-      const trip = getActiveTrip();
-      const act = trip.activities.find(a => a.id === currentTicketActivityId);
-      if (act) {
-        act.ticketData = null;
-        act.ticketName = null;
-        act.ticketType = null;
-        saveData();
-        renderTodayView();
-        showToast('Ticket removed');
-      }
+      const found = getCurrentActiveTicket();
+      if (!found) return;
+      const { owner, ticket } = found;
+      const remaining = getItemTickets(owner).filter(t => t.id !== ticket.id);
+      owner.tickets = remaining;
+      owner.ticketData = null;
+      owner.ticketName = null;
+      owner.ticketType = null;
+      saveData();
+      renderTodayView();
+      renderSavedHotels();
+      showToast(`Removed "${ticket.name}"`);
       closeTicketModal();
     }
 
-    function triggerQuickTicketUpload(activityId) {
-      let input = document.getElementById('quick-ticket-input');
+    function triggerQuickTicketUpload(itemType, itemId) {
+      let input = document.getElementById('quick-ticket-upload-input');
       if (!input) {
         input = document.createElement('input');
         input.type = 'file';
-        input.id = 'quick-ticket-input';
+        input.id = 'quick-ticket-upload-input';
         input.accept = 'image/*,application/pdf';
+        input.multiple = true;
         input.className = 'hidden';
         document.body.appendChild(input);
       }
-      input.onchange = (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (evt) => {
-          const trip = getActiveTrip();
-          const act = trip.activities.find(a => a.id === activityId);
-          if (act) {
-            act.ticketData = evt.target.result;
-            act.ticketName = file.name;
-            act.ticketType = file.type;
-            saveData();
-            renderTodayView();
-            showToast('Ticket attached!');
-          }
-        };
-        reader.readAsDataURL(file);
+      input.onchange = async (e) => {
+        const files = e.target.files ? Array.from(e.target.files) : [];
+        if (files.length === 0) return;
+        const owner = getTicketOwner(itemType, itemId);
+        if (!owner) return;
+
+        const newTickets = [];
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const chosenBase = await promptTicketName(
+            file.name,
+            files.length > 1 ? `Ticket ${i + 1} of ${files.length} — name for saving/downloading:` : 'This name will be used when saving or downloading.'
+          );
+          const data = await readFileAsDataUrl(file);
+          const finalName = ensureExtension(chosenBase, file.name, file.type);
+          newTickets.push({
+            id: 'tkt-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+            name: finalName,
+            type: file.type || (finalName.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/png'),
+            data
+          });
+        }
+
+        owner.tickets = [...getItemTickets(owner), ...newTickets];
+        saveData();
+        renderTodayView();
+        renderSavedHotels();
+        showToast(newTickets.length > 1 ? `Attached ${newTickets.length} tickets!` : `Attached "${newTickets[0].name}"!`);
         input.value = '';
       };
       input.click();
     }
 
-    // ==================== LOCAL STORAGE & SAFE CLOUD SYNC STUBS ====================
-    let activeSyncRoomId = null;
-
     function saveDataLocalOnly() {
       try {
         localStorage.setItem(LS_TRIPS_STORE, JSON.stringify(store));
       } catch (e) {
-        console.warn('Could not save trips locally:', e);
+        console.warn('Could not save trips to localStorage:', e);
       }
     }
     window.saveDataLocalOnly = saveDataLocalOnly;
 
     function saveData() {
       saveDataLocalOnly();
+      syncAllNativeNotifications();
     }
 
     function getSanitizedTripPayload(trip) {
@@ -2033,7 +2129,7 @@
     }
 
     function enableLiveCloudSync() {
-      showToast('Cloud sync is turned off for privacy (use Export/Import File)');
+      showToast('Cloud sync is turned off (local-only mode)');
     }
 
     function openShareTripModal() {
@@ -2041,18 +2137,15 @@
       if (!trip) return;
       const modal = document.getElementById('share-trip-modal');
       const subtitle = document.getElementById('share-trip-subtitle');
-      const input = document.getElementById('share-link-input');
-      if (subtitle) {
-        subtitle.textContent = `${trip.name} · ${formatShortDate(trip.startDate)} – ${formatShortDate(trip.endDate)}`;
-      }
-      if (input) {
+      const linkInput = document.getElementById('share-link-input');
+      if (subtitle) subtitle.textContent = `Share or back up "${trip.name}"`;
+      if (linkInput) {
         try {
-          const payload = getSanitizedTripPayload(trip);
-          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+          const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(getSanitizedTripPayload(trip)))));
           const baseUrl = window.location.href.split('#')[0];
-          input.value = `${baseUrl}#share=${encoded}`;
+          linkInput.value = `${baseUrl}#share=${encoded}`;
         } catch (e) {
-          input.value = window.location.href.split('#')[0];
+          linkInput.value = window.location.href.split('#')[0];
         }
       }
       updateCloudSyncUI();
@@ -2069,12 +2162,57 @@
       const input = document.getElementById('share-link-input');
       if (!input) return;
       input.select();
-      input.setSelectionRange(0, input.value.length);
+      input.setSelectionRange(0, 99999);
       try {
         document.execCommand('copy');
         showToast('Share link copied!');
       } catch (e) {
-        showToast('Select and copy the link manually');
+        showToast('Could not copy link');
+      }
+    }
+
+    async function exportTripJson() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        trip: getSanitizedTripPayload(trip)
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const safeName = (trip.name || 'trip').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const fileName = `${safeName}-backup.json`;
+
+      // Android / mobile Capacitor WebView: use native share sheet if File sharing is supported
+      try {
+        const file = new File([jsonStr], fileName, { type: 'application/json' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: `${trip.name} Backup`,
+            text: `Trip Companion backup for ${trip.name}`,
+            files: [file]
+          });
+          showToast('Trip file ready to save or share!');
+          return;
+        }
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; // User canceled share sheet
+      }
+
+      // Desktop browser fallback
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Trip file exported!');
+      } catch (err) {
+        showToast('Export failed on this device');
       }
     }
 
@@ -2091,27 +2229,6 @@
       } else {
         copyShareLink();
       }
-    }
-
-    function exportTripJson() {
-      const trip = getActiveTrip();
-      if (!trip) return;
-      const payload = {
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        trip: getSanitizedTripPayload(trip)
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const safeName = (trip.name || 'trip').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      a.href = url;
-      a.download = `${safeName}-backup.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Trip file exported!');
     }
 
     function triggerImportTripJson() {
@@ -2292,13 +2409,15 @@
 
       renderTripHeader();
       updateNotifPermissionUI();
-      setInterval(updateJSTClock, 15000);
+      syncAllNativeNotifications();
       setInterval(checkDueReminders, 30000);
       renderDateStrip();
       renderTodayView();
       renderSavedHotels();
-      document.getElementById('act-date').value = selectedDate;
-      document.getElementById('hotel-checkin').value = selectedDate;
+      const actDateEl = document.getElementById('act-date');
+      const hotelCheckinEl = document.getElementById('hotel-checkin');
+      if (actDateEl) actDateEl.value = selectedDate;
+      if (hotelCheckinEl) hotelCheckinEl.value = selectedDate;
       lucide.createIcons();
     });
 
@@ -2335,6 +2454,8 @@
       cancelHotelEdit,
       openTicketModal,
       closeTicketModal,
+      openPdfTicketExternal,
+      downloadCurrentTicket,
       removeTicketFromCurrentModal,
       triggerQuickTicketUpload,
       openCurrencyModal,
@@ -2346,8 +2467,6 @@
       updateCurrencyConversion,
       openNotificationsModal,
       closeNotificationsModal,
-      requestNotificationPermission,
-      triggerTestNotification,
       openShareTripModal,
       closeShareTripModal,
       copyShareLink,
