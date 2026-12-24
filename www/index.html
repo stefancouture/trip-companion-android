@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Trip Companion" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Trip%20Companion%22%2C%22short_name%22%3A%22Trip%20Companion%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D" />
+  <title>Trip Companion</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            sakura: {
+              50: '#fff1f5',
+              100: '#ffe4ec',
+              200: '#fecdd9',
+              400: '#fb7196',
+              500: '#f43f73',
+              600: '#e11d58',
+            },
+            indigoNight: {
+              800: '#1e2438',
+              900: '#131726',
+              950: '#0b0e18',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Hide scrollbars cleanly while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth tap feedback */
+    .tap-scale:active {
+      transform: scale(0.97);
+    }
+    /* Subtle fade-in transition */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-200 dark:bg-slate-950 min-h-screen flex items-center justify-center sm:p-4 font-sans antialiased text-slate-900">
+
+  <!-- Mobile App Shell Container (Full-screen on mobile, phone-framed on desktop) -->
+  <div id="app-shell" class="relative w-full sm:max-w-[420px] h-[100dvh] sm:h-[844px] bg-slate-50 sm:rounded-[36px] sm:shadow-2xl sm:border-[6px] sm:border-slate-900 flex flex-col overflow-hidden transition-colors duration-700">
+
+    <!-- Top Header & Date Strip -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20 shrink-0">
+      <div class="px-5 pt-4 pb-3 flex items-center justify-between gap-2">
+        <div class="relative min-w-0">
+          <div class="flex items-center gap-1.5">
+            <!-- Interactive Trip Switcher Button -->
+            <button id="trip-switcher-btn" onclick="toggleTripDropdown(event)" class="flex items-center gap-1 text-left group tap-scale min-w-0">
+              <h1 id="header-trip-title" class="text-lg font-extrabold tracking-tight text-slate-900 truncate">Japan 2027</h1>
+              <i data-lucide="chevron-down" id="trip-chevron" class="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-transform duration-200 shrink-0"></i>
+            </button>
+            <!-- Quick "+" Button for Create Trip -->
+            <button onclick="openCreateTripModal()" aria-label="Create new trip" title="Create new trip" class="w-6 h-6 rounded-full bg-sakura-50 hover:bg-sakura-100 text-sakura-600 border border-sakura-200/70 flex items-center justify-center shrink-0 transition tap-scale">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span id="header-trip-dates" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sakura-50 text-sakura-600 border border-sakura-200/70">
+              <span>🌸</span> Mar 23 – Apr 8
+            </span>
+            <p id="header-trip-location" class="text-[11px] font-medium text-slate-500 truncate">Japan</p>
+          </div>
+
+          <!-- Trip Switcher Dropdown Menu -->
+          <div id="trip-dropdown" class="hidden absolute left-0 top-full mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200/90 py-2 z-50 animate-fade-up">
+            <div class="px-3 pb-1.5 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Your Trips</span>
+              <span id="trip-count-label" class="text-[10px] font-semibold text-slate-400">1 saved</span>
+            </div>
+            <div id="trip-dropdown-list" class="max-h-60 overflow-y-auto no-scrollbar py-1">
+              <!-- Populated by JS -->
+            </div>
+            <div class="px-2 pt-1.5 border-t border-slate-100">
+              <button onclick="openCreateTripModal()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition tap-scale">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Create New Trip
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Clock Badge -->
+        <div class="flex flex-col items-end shrink-0">
+          <div class="flex items-center gap-1.5">
+            <!-- Live Currency -> CAD Converter Button -->
+            <button id="header-currency-btn" onclick="openCurrencyModal()" aria-label="Currency converter" title="Currency to CAD Converter" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/70 text-slate-700 font-extrabold text-xs flex items-center justify-center transition tap-scale">
+              ¥
+            </button>
+            <!-- Notification Bell Button -->
+            <button onclick="openNotificationsModal()" aria-label="Notifications" title="Reminders & Notifications" class="relative w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/70 text-slate-600 flex items-center justify-center transition tap-scale">
+              <i data-lucide="bell" class="w-3.5 h-3.5"></i>
+              <span id="notif-dot" class="hidden absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-sakura-500 ring-2 ring-white"></span>
+            </button>
+            <!-- Share Trip Button -->
+            <button onclick="openShareTripModal()" aria-label="Share trip" title="Share trip" class="w-7 h-7 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200/70 text-slate-600 flex items-center justify-center transition tap-scale">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            </button>
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200/70">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span class="text-[11px] font-bold text-slate-700 tabular-nums" id="jst-clock">--:-- JST</span>
+            </div>
+          </div>
+          <button onclick="jumpToDayOne()" class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-700 mt-1 mr-0.5">
+            Jump to Day 1
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Day Strip -->
+      <div id="date-strip" class="flex gap-2 overflow-x-auto no-scrollbar px-4 pb-3 scroll-smooth">
+        <!-- Populated by JS -->
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content Area -->
+    <main class="flex-1 overflow-y-auto no-scrollbar pb-24 px-4 pt-4">
+
+      <!-- ==================== TAB 1: TODAY VIEW ==================== -->
+      <section id="tab-today" class="space-y-5 animate-fade-up">
+
+        <!-- Current City & Hotel Hero Card Container -->
+        <div id="hotel-hero-container"></div>
+
+        <!-- Daily Activities Timeline -->
+        <div>
+          <div class="flex items-center justify-between mb-3 px-1">
+            <div class="flex items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-800">Planned Activities</h2>
+              <span id="activity-count-badge" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-slate-200/70 text-slate-700">0</span>
+            </div>
+            <button onclick="openAddActivityForCurrentDay()" class="inline-flex items-center gap-1 text-xs font-semibold text-sakura-600 hover:text-sakura-500 tap-scale">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add plan
+            </button>
+          </div>
+
+          <div id="activities-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ADD & MANAGE VIEW ==================== -->
+      <section id="tab-add" class="hidden space-y-5 animate-fade-up">
+
+        <!-- Segmented Pill Toggle -->
+        <div class="bg-slate-200/80 p-1 rounded-2xl flex gap-1">
+          <button id="toggle-activity-btn" onclick="switchAddMode('activity')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 bg-white text-slate-900 shadow-sm">
+            + Add Activity
+          </button>
+          <button id="toggle-hotel-btn" onclick="switchAddMode('hotel')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 text-slate-600 hover:text-slate-900">
+            + Add Hotel / Stay
+          </button>
+        </div>
+
+        <!-- Form 1: Add Activity -->
+        <form id="form-activity" onsubmit="handleSaveActivity(event)" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70 space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Date</label>
+              <input type="date" id="act-date" min="2027-03-23" max="2027-04-08" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Time</label>
+              <input type="time" id="act-time" value="10:00" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Activity Title</label>
+            <input type="text" id="act-title" placeholder="e.g., Honcho Street Mt. Fuji View" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Location / Station</label>
+            <input type="text" id="act-location" placeholder="e.g., Fujiyoshida" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Category</label>
+            <select id="act-category" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400">
+              <option value="sightseeing">Sightseeing</option>
+              <option value="food">Food & Cafe</option>
+              <option value="transit">Transit</option>
+              <option value="shopping">Shopping</option>
+              <option value="relax">Onsen / Relax</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Remind Me</label>
+              <select id="act-remind-before" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400">
+                <option value="0">None</option>
+                <option value="15">15 min before</option>
+                <option value="30" selected>30 min before</option>
+                <option value="60">1 hour before</option>
+                <option value="180">3 hours before</option>
+                <option value="1440">1 day before</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Repeat</label>
+              <select id="act-remind-count" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400">
+                <option value="1" selected>Once</option>
+                <option value="2">Twice</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Notes</label>
+            <textarea id="act-notes" rows="2" placeholder="Confirmation #, tickets, or tips..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sakura-400 resize-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Booking Status</label>
+              <select id="act-booking-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400">
+                <option value="sightseeing">Sightseeing (No booking)</option>
+                <option value="booked">Booked / Reserved</option>
+                <option value="unbooked">Needs Booking</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Booked Via</label>
+              <input type="text" id="act-booking-source" placeholder="e.g., Klook, Official Site" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Ticket / QR Code (Optional)</label>
+            <input type="file" id="act-ticket-file" accept="image/*,application/pdf" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer bg-slate-50 border border-slate-200 rounded-xl p-1.5" />
+          </div>
+
+          <button type="submit" id="act-submit-btn" class="w-full py-3 rounded-2xl bg-sakura-500 hover:bg-sakura-600 text-white font-bold text-sm shadow-md transition tap-scale flex items-center justify-center gap-2">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Save Activity
+          </button>
+          <button type="button" id="act-cancel-edit-btn" onclick="cancelActivityEdit()" class="hidden w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition tap-scale">
+            Cancel Edit
+          </button>
+        </form>
+
+        <!-- Form 2: Add Hotel / Stay -->
+        <form id="form-hotel" onsubmit="handleSaveHotel(event)" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-slate-200/70 space-y-4">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5">City</label>
+            <input type="text" id="hotel-city" placeholder="e.g., Kawaguchiko" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div id="city-chips-container" class="flex flex-wrap gap-1.5 mt-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Hotel / Ryokan Name</label>
+            <input type="text" id="hotel-name" placeholder="e.g., Fuji Lakeside Ryokan" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Check-in Date</label>
+              <input type="date" id="hotel-checkin" min="2027-03-23" max="2027-04-08" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Check-out Date</label>
+              <input type="date" id="hotel-checkout" min="2027-03-23" max="2027-04-09" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Check-in Time</label>
+              <input type="time" id="hotel-checkin-time" value="15:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Check-out Time</label>
+              <input type="time" id="hotel-checkout-time" value="11:00" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/70 cursor-pointer">
+            <input type="checkbox" id="hotel-notify" checked class="w-4 h-4 rounded accent-indigo-600" />
+            <span class="text-xs font-semibold text-indigo-800">Notify me for check-in & check-out times (1 hr before)</span>
+          </label>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Address (for Google Maps)</label>
+            <input type="text" id="hotel-address" placeholder="Street address in English or Japanese" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Notes</label>
+            <textarea id="hotel-notes" rows="2" placeholder="e.g., Private onsen / kashikiri-furo, tattoo-friendly notes" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+          </div>
+
+          <button type="submit" id="hotel-submit-btn" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition tap-scale flex items-center justify-center gap-2">
+            <i data-lucide="bed-double" class="w-4 h-4"></i> Save Stay
+          </button>
+          <button type="button" id="hotel-cancel-edit-btn" onclick="cancelHotelEdit()" class="hidden w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition tap-scale">
+            Cancel Edit
+          </button>
+        </form>
+
+        <!-- Saved Hotels Management List -->
+        <div class="pt-1">
+          <div class="flex items-center justify-between px-1 mb-2.5">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider">Saved Hotels & Stays</h3>
+            <button onclick="resetDemoData()" class="text-[11px] font-semibold text-slate-400 hover:text-sakura-600 transition">
+              Reset Demo Data
+            </button>
+          </div>
+          <div id="saved-hotels-list" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 translate-y-3 absolute bottom-20 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 whitespace-nowrap">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-message">Saved!</span>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-6 py-2.5 pb-4 sm:pb-3 flex items-center justify-around z-30">
+      <button id="nav-today" onclick="switchTab('today')" class="flex flex-col items-center gap-1 px-6 py-1 rounded-2xl text-sakura-600 transition tap-scale">
+        <i data-lucide="calendar-days" class="w-5 h-5"></i>
+        <span class="text-[11px] font-bold">Today</span>
+      </button>
+      <button id="nav-add" onclick="switchTab('add')" class="flex flex-col items-center gap-1 px-6 py-1 rounded-2xl text-slate-400 hover:text-slate-600 transition tap-scale">
+        <i data-lucide="plus-circle" class="w-5 h-5"></i>
+        <span class="text-[11px] font-semibold">Add</span>
+      </button>
+    </nav>
+
+    <!-- ==================== CREATE NEW TRIP MODAL ==================== -->
+    <div id="create-trip-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Create New Trip</h2>
+            <p class="text-[11px] font-medium text-slate-500">Add a destination & date range to start planning</p>
+          </div>
+          <button type="button" onclick="closeCreateTripModal()" aria-label="Close modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition tap-scale">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="form-create-trip" onsubmit="handleCreateTrip(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Trip Name</label>
+            <input type="text" id="new-trip-name" placeholder="e.g., Disney Wonder Cruise" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Location / Region</label>
+            <input type="text" id="new-trip-location" placeholder="e.g., San Diego or Italy" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Start Date</label>
+              <input type="date" id="new-trip-start" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">End Date</label>
+              <input type="date" id="new-trip-end" required class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            </div>
+          </div>
+
+          <p id="trip-date-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">
+            End date must be on or after the start date.
+          </p>
+
+          <div class="pt-1 flex gap-2">
+            <button type="button" onclick="closeCreateTripModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition tap-scale">
+              Cancel
+            </button>
+            <button type="submit" class="flex-[1.5] py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition tap-scale flex items-center justify-center gap-1.5">
+              <i data-lucide="plane-takeoff" class="w-4 h-4"></i> Create Trip
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== SHARE TRIP MODAL ==================== -->
+    <div id="share-trip-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Share Trip</h2>
+            <p id="share-trip-subtitle" class="text-[11px] font-medium text-slate-500">Invite someone to view & edit this itinerary</p>
+          </div>
+          <button type="button" onclick="closeShareTripModal()" aria-label="Close modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition tap-scale">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                <p id="cloud-sync-status" class="text-xs font-bold text-indigo-900 truncate">Cloud Sync: Off (Local only)</p>
+              </div>
+              <button type="button" id="toggle-cloud-sync-btn" onclick="enableLiveCloudSync()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition tap-scale shrink-0">
+                Turn On
+              </button>
+            </div>
+            <p class="text-[10px] text-indigo-700/80 leading-relaxed">
+              Uses authenticated, scoped real-time storage so edits sync instantly between both phones. Only share the link with people you trust.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Shareable Link (View & Edit)</label>
+            <div class="flex gap-2">
+              <input type="text" id="share-link-input" readonly class="flex-1 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 truncate focus:outline-none" />
+              <button type="button" onclick="copyShareLink()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0 transition tap-scale flex items-center gap-1.5">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-1.5">Anyone with this link gets a copy of your trip hotels, activities, and reminders that they can edit.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <a id="share-email-btn" href="#" class="py-3 px-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition tap-scale">
+              <i data-lucide="mail" class="w-4 h-4"></i> Email
+            </a>
+            <button type="button" onclick="shareViaMessengerOrSystem()" class="py-3 px-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition tap-scale">
+              <i data-lucide="message-circle" class="w-4 h-4"></i> Messenger / More
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== NOTIFICATIONS MODAL ==================== -->
+    <div id="notifications-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Activity Reminders</h2>
+            <p class="text-[11px] font-medium text-slate-500">Get alerts before your planned activities</p>
+          </div>
+          <button type="button" onclick="closeNotificationsModal()" aria-label="Close modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition tap-scale">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Browser Alerts</p>
+              <p id="notif-permission-status" class="text-[11px] text-slate-500 mt-0.5">Checking status...</p>
+            </div>
+            <button type="button" id="enable-notif-btn" onclick="requestNotificationPermission()" class="px-3 py-2 rounded-xl bg-sakura-500 hover:bg-sakura-600 text-white text-xs font-bold transition tap-scale shrink-0">
+              Enable
+            </button>
+          </div>
+
+          <button type="button" onclick="triggerTestNotification()" class="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition tap-scale flex items-center justify-center gap-1.5">
+            <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Send Test Reminder
+          </button>
+
+          <div class="pt-1">
+            <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Active Reminders for This Trip</h3>
+            <div id="upcoming-reminders-list" class="max-h-44 overflow-y-auto no-scrollbar space-y-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TICKET VIEWER MODAL ==================== -->
+    <div id="ticket-modal" class="hidden absolute inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="w-full max-w-sm bg-white rounded-3xl p-4 shadow-2xl border border-slate-200 animate-fade-up">
+        <div class="flex items-center justify-between mb-3">
+          <div class="min-w-0">
+            <h2 id="ticket-modal-title" class="text-sm font-extrabold text-slate-900 truncate">Ticket</h2>
+            <p id="ticket-modal-subtitle" class="text-[10px] font-medium text-slate-500 truncate"></p>
+          </div>
+          <button type="button" onclick="closeTicketModal()" aria-label="Close ticket viewer" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition tap-scale shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="ticket-modal-body" class="max-h-[60vh] overflow-auto rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2"></div>
+        <div class="mt-3 flex items-center justify-between gap-2">
+          <button type="button" onclick="removeTicketFromCurrentModal()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition tap-scale">
+            Remove Ticket
+          </button>
+          <button type="button" onclick="closeTicketModal()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition tap-scale">
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== LIVE CURRENCY -> CAD CONVERTER MODAL ==================== -->
+    <div id="currency-modal" class="hidden absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full bg-white rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 animate-fade-up">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 id="currency-modal-title" class="text-base font-extrabold text-slate-900">JPY → CAD Converter</h2>
+            <p id="currency-rate-status" class="text-[11px] font-medium text-slate-500">Checking live rate...</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="fetchLiveCurrencyRate(true)" aria-label="Refresh live rate" title="Refresh live rate" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition tap-scale">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="closeCurrencyModal()" aria-label="Close converter" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition tap-scale">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-3.5">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Trip Currency</label>
+            <select id="currency-code-select" onchange="handleCurrencyChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-sakura-400">
+              <option value="JPY">JPY (¥) · Japanese Yen</option>
+              <option value="USD">USD ($) · US Dollar</option>
+              <option value="EUR">EUR (€) · Euro</option>
+              <option value="GBP">GBP (£) · British Pound</option>
+              <option value="MXN">MXN ($) · Mexican Peso</option>
+              <option value="KRW">KRW (₩) · South Korean Won</option>
+              <option value="THB">THB (฿) · Thai Baht</option>
+              <option value="AUD">AUD ($) · Australian Dollar</option>
+              <option value="NZD">NZD ($) · New Zealand Dollar</option>
+              <option value="CHF">CHF · Swiss Franc</option>
+              <option value="SGD">SGD ($) · Singapore Dollar</option>
+              <option value="HKD">HKD ($) · Hong Kong Dollar</option>
+              <option value="TWD">TWD (NT$) · Taiwan Dollar</option>
+              <option value="PHP">PHP (₱) · Philippine Peso</option>
+              <option value="VND">VND (₫) · Vietnamese Dong</option>
+              <option value="INR">INR (₹) · Indian Rupee</option>
+              <option value="CAD">CAD ($) · Canadian Dollar</option>
+            </select>
+          </div>
+
+          <div>
+            <label id="currency-amount-label" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Amount in JPY (¥)</label>
+            <input type="number" id="jpy-input" inputmode="decimal" value="1000" min="0" oninput="updateCurrencyConversion()" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-lg font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sakura-400" />
+            <div id="currency-presets-container" class="flex flex-wrap gap-1.5 mt-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Approx. Canadian Dollars</p>
+              <p id="cad-output" class="text-2xl font-extrabold tracking-tight text-emerald-400 mt-0.5 tabular-nums">$9.20 CAD</p>
+            </div>
+            <i data-lucide="arrow-left-right" class="w-5 h-5 text-slate-500"></i>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+            <label id="currency-rate-label" for="jpy-rate-input" class="text-[11px] font-semibold text-slate-500 shrink-0">Rate (1 JPY → CAD)</label>
+            <input type="number" id="jpy-rate-input" step="0.0001" min="0.00001" value="0.0092" oninput="updateCurrencyRate()" class="w-24 px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-right text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CORE STATE, DATA & THEMES ====================
+    const LS_TRIPS_STORE = 'tripcompanion_trips_store_v2';
+
+    const CATEGORY_META = {
+      sightseeing: { label: 'Sightseeing', icon: 'camera', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
+      food: { label: 'Food & Cafe', icon: 'utensils', badge: 'bg-amber-50 text-amber-700 border-amber-200' },
+      transit: { label: 'Transit', icon: 'train-front', badge: 'bg-violet-50 text-violet-700 border-violet-200' },
+      shopping: { label: 'Shopping', icon: 'shopping-bag', badge: 'bg-pink-50 text-pink-700 border-pink-200' },
+      relax: { label: 'Onsen / Relax', icon: 'sparkles', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+    };
+
+    const CITY_THEMES = {
+      tokyo: {
+        shellBg: 'linear-gradient(180deg, #fce7f3 0%, #ede9fe 52%, #e0e7ff 100%)',
+        headerBg: 'rgba(255, 241, 246, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #312e81 0%, #581c87 55%, #be185d 100%)',
+        badge: 'bg-pink-400/25 text-pink-100 border-pink-300/40'
+      },
+      kawaguchiko: {
+        shellBg: 'linear-gradient(180deg, #dbeafe 0%, #cffafe 52%, #e0f2fe 100%)',
+        headerBg: 'rgba(239, 246, 255, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%)',
+        badge: 'bg-sky-300/25 text-sky-100 border-sky-200/40'
+      },
+      fujiyoshida: {
+        shellBg: 'linear-gradient(180deg, #e0f2fe 0%, #dbeafe 52%, #eef2ff 100%)',
+        headerBg: 'rgba(240, 249, 255, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #1e3a8a 0%, #3730a3 55%, #0369a1 100%)',
+        badge: 'bg-indigo-300/25 text-indigo-100 border-indigo-200/40'
+      },
+      hakone: {
+        shellBg: 'linear-gradient(180deg, #d1fae5 0%, #ccfbf1 52%, #ecfdf5 100%)',
+        headerBg: 'rgba(236, 253, 245, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #059669 100%)',
+        badge: 'bg-emerald-300/25 text-emerald-100 border-emerald-200/40'
+      },
+      shizuoka: {
+        shellBg: 'linear-gradient(180deg, #ecfccb 0%, #fef3c7 52%, #dcfce7 100%)',
+        headerBg: 'rgba(247, 254, 231, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #365314 0%, #15803d 55%, #ca8a04 100%)',
+        badge: 'bg-lime-300/25 text-lime-100 border-lime-200/40'
+      },
+      hamamatsu: {
+        shellBg: 'linear-gradient(180deg, #ffedd5 0%, #fef3c7 52%, #e0f2fe 100%)',
+        headerBg: 'rgba(255, 247, 237, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #7c2d12 0%, #c2410c 55%, #0284c7 100%)',
+        badge: 'bg-amber-300/25 text-amber-100 border-amber-200/40'
+      },
+      kyoto: {
+        shellBg: 'linear-gradient(180deg, #ffe4e6 0%, #ffedd5 52%, #fce7f3 100%)',
+        headerBg: 'rgba(255, 241, 242, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #881337 0%, #9f1239 50%, #c2410c 100%)',
+        badge: 'bg-rose-300/25 text-rose-100 border-rose-200/40'
+      },
+      osaka: {
+        shellBg: 'linear-gradient(180deg, #fef3c7 0%, #ffe4e6 52%, #fae8ff 100%)',
+        headerBg: 'rgba(255, 251, 235, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #701a75 0%, #be123c 55%, #d97706 100%)',
+        badge: 'bg-fuchsia-300/25 text-fuchsia-100 border-fuchsia-200/40'
+      },
+      default: {
+        shellBg: 'linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%)',
+        headerBg: 'rgba(255, 255, 255, 0.94)',
+        heroGradient: 'linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #334155 100%)',
+        badge: 'bg-white/15 text-slate-100 border-white/25'
+      }
+    };
+
+    const DEFAULT_HOTELS = [
+      { id: 'stay-1', city: 'Tokyo', name: 'Shinjuku Blossom Hotel', checkIn: '2027-03-23', checkOut: '2027-03-25', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Shinjuku, Tokyo', notes: '' },
+      { id: 'stay-2', city: 'Kawaguchiko', name: 'Fuji Lakeside Ryokan', checkIn: '2027-03-25', checkOut: '2027-03-27', checkInTime: '15:00', checkOutTime: '10:00', notifyCheckInOut: true, address: 'Lake Kawaguchiko, Yamanashi', notes: '' },
+      { id: 'stay-3', city: 'Fujiyoshida', name: 'Honcho Stay Inn', checkIn: '2027-03-27', checkOut: '2027-03-28', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Fujiyoshida, Yamanashi', notes: '' },
+      { id: 'stay-4', city: 'Hakone', name: 'Hakone Cedar Onsen', checkIn: '2027-03-28', checkOut: '2027-03-30', checkInTime: '15:00', checkOutTime: '10:00', notifyCheckInOut: true, address: 'Hakone-Yumoto, Kanagawa', notes: '' },
+      { id: 'stay-5', city: 'Shizuoka', name: 'Shizuoka Station Hotel', checkIn: '2027-03-30', checkOut: '2027-04-01', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Aoi Ward, Shizuoka', notes: '' },
+      { id: 'stay-6', city: 'Hamamatsu', name: 'Hamamatsu Central Inn', checkIn: '2027-04-01', checkOut: '2027-04-02', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Naka Ward, Hamamatsu', notes: '' },
+      { id: 'stay-7', city: 'Kyoto', name: 'Kyoto Riverside Machiya', checkIn: '2027-04-02', checkOut: '2027-04-08', checkInTime: '15:00', checkOutTime: '11:00', notifyCheckInOut: true, address: 'Higashiyama Ward, Kyoto', notes: '' }
+    ];
+
+    const DEFAULT_ACTIVITIES = [
+      { id: 'act-1', date: '2027-03-23', time: '16:30', title: 'Arrive at Haneda & Check In', location: 'Shinjuku, Tokyo', category: 'transit', notes: 'Pick up Suica / eSIM activation', remindBefore: 30, remindCount: 1, bookingStatus: 'sightseeing', bookingSource: '', completed: false },
+      { id: 'act-2', date: '2027-03-23', time: '19:00', title: 'Omoide Yokocho Dinner', location: 'Shinjuku West Exit', category: 'food', notes: 'Yakitori alley stroll', remindBefore: 30, remindCount: 1, bookingStatus: 'sightseeing', bookingSource: '', completed: false },
+      { id: 'act-3', date: '2027-03-24', time: '09:30', title: 'Meiji Jingu Shrine & Yoyogi Park', location: 'Harajuku, Tokyo', category: 'sightseeing', notes: 'Morning walk before crowds', remindBefore: 60, remindCount: 1, bookingStatus: 'sightseeing', bookingSource: '', completed: false },
+      { id: 'act-4', date: '2027-03-24', time: '15:00', title: 'Shibuya Sky Sunset Slot', location: 'Shibuya Scramble Square', category: 'sightseeing', notes: 'Bring QR ticket', remindBefore: 30, remindCount: 1, bookingStatus: 'booked', bookingSource: 'Klook', completed: false }
+    ];
+
+    function createDefaultTripsState() {
+      return {
+        activeTripId: 'japan-2027',
+        trips: [
+          {
+            id: 'japan-2027',
+            name: 'Japan 2027',
+            location: 'Japan',
+            emoji: '🌸',
+            startDate: '2027-03-23',
+            endDate: '2027-04-08',
+            cityChips: ['Tokyo', 'Kawaguchiko', 'Fujiyoshida', 'Hakone', 'Shizuoka', 'Hamamatsu', 'Kyoto'],
+            currencyCode: 'JPY',
+            hotels: JSON.parse(JSON.stringify(DEFAULT_HOTELS)),
+            activities: JSON.parse(JSON.stringify(DEFAULT_ACTIVITIES)),
+            isDefault: true
+          }
+        ]
+      };
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(LS_TRIPS_STORE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.trips) && parsed.trips.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load saved trips, using defaults:', e);
+      }
+      return createDefaultTripsState();
+    }
+
+    let store = loadStore();
+    let currentTab = 'today';
+    let addMode = 'activity';
+    let isDropdownOpen = false;
+    let editingActivityId = null;
+    let editingHotelId = null;
+
+    function getActiveTrip() {
+      return store.trips.find(t => t.id === store.activeTripId) || store.trips[0];
+    }
+
+    function getTodayLocalISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDefaultDateForTrip(trip) {
+      if (!trip) return getTodayLocalISO();
+      const today = getTodayLocalISO();
+      if (today >= trip.startDate && today <= trip.endDate) return today;
+      return trip.startDate;
+    }
+
+    let selectedDate = getDefaultDateForTrip(getActiveTrip());
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function getDatesInRange(startStr, endStr) {
+      const dates = [];
+      const [sy, sm, sd] = startStr.split('-').map(Number);
+      const [ey, em, ed] = endStr.split('-').map(Number);
+      const cur = new Date(sy, sm - 1, sd);
+      const end = new Date(ey, em - 1, ed);
+      let safety = 0;
+      while (cur <= end && safety < 366) {
+        const y = cur.getFullYear();
+        const m = String(cur.getMonth() + 1).padStart(2, '0');
+        const d = String(cur.getDate()).padStart(2, '0');
+        dates.push(`${y}-${m}-${d}`);
+        cur.setDate(cur.getDate() + 1);
+        safety++;
+      }
+      return dates;
+    }
+
+    function getHotelForDate(dateStr) {
+      const trip = getActiveTrip();
+      if (!trip || !Array.isArray(trip.hotels)) return null;
+      return trip.hotels.find(h => dateStr >= h.checkIn && dateStr < h.checkOut)
+        || trip.hotels.find(h => dateStr === h.checkOut)
+        || null;
+    }
+
+    function updateJSTClock() {
+      const el = document.getElementById('jst-clock');
+      if (!el) return;
+      const trip = getActiveTrip();
+      const isJapan = trip && /japan|tokyo|kyoto|osaka|hakone|kawaguchiko|fuji|shizuoka|hamamatsu/i.test(`${trip.name} ${trip.location}`);
+      const now = new Date();
+      if (isJapan) {
+        const timeStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', hour12: false });
+        el.textContent = `${timeStr} JST`;
+      } else {
+        const timeStr = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+        el.textContent = `${timeStr} Local`;
+      }
+    }
+
+    function renderCityChips() {
+      const container = document.getElementById('city-chips-container');
+      if (!container) return;
+      const trip = getActiveTrip();
+      const chips = (trip && Array.isArray(trip.cityChips) && trip.cityChips.length > 0) ? trip.cityChips : [trip.location];
+      container.innerHTML = chips.map(city => `
+        <button type="button" onclick="setCityChip('${escapeHtml(city).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 border border-slate-200 transition">
+          ${escapeHtml(city)}
+        </button>
+      `).join('');
+    }
+
+    function renderTripDropdown() {
+      const list = document.getElementById('trip-dropdown-list');
+      const countLabel = document.getElementById('trip-count-label');
+      if (!list) return;
+      if (countLabel) countLabel.textContent = `${store.trips.length} saved`;
+      list.innerHTML = store.trips.map(t => {
+        const isActive = t.id === store.activeTripId;
+        const canDelete = store.trips.length > 1;
+        return `
+          <div class="px-2">
+            <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl ${isActive ? 'bg-sakura-50 border border-sakura-200/70' : 'hover:bg-slate-50'}">
+              <button type="button" onclick="selectTrip('${t.id}')" class="flex-1 min-w-0 text-left">
+                <p class="text-xs font-bold ${isActive ? 'text-sakura-600' : 'text-slate-800'} truncate">${escapeHtml(t.emoji || '✈️')} ${escapeHtml(t.name)}</p>
+                <p class="text-[10px] font-medium text-slate-500 truncate">${formatShortDate(t.startDate)} – ${formatShortDate(t.endDate)}</p>
+              </button>
+              ${canDelete ? `
+                <button type="button" onclick="deleteTrip('${t.id}', event)" aria-label="Delete trip" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderTripHeader() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      document.getElementById('header-trip-title').textContent = trip.name;
+      document.getElementById('header-trip-dates').innerHTML = `<span>${escapeHtml(trip.emoji || '✈️')}</span> ${formatShortDate(trip.startDate)} – ${formatShortDate(trip.endDate)}`;
+      document.getElementById('header-trip-location').textContent = trip.location;
+      updateHeaderCurrencySymbol();
+      updateJSTClock();
+      renderCityChips();
+      renderTripDropdown();
+
+      const actDate = document.getElementById('act-date');
+      const hotelIn = document.getElementById('hotel-checkin');
+      const hotelOut = document.getElementById('hotel-checkout');
+      if (actDate) { actDate.min = trip.startDate; actDate.max = trip.endDate; }
+      if (hotelIn) { hotelIn.min = trip.startDate; hotelIn.max = trip.endDate; }
+      if (hotelOut) { hotelOut.min = trip.startDate; hotelOut.max = trip.endDate; }
+    }
+
+    function renderDateStrip() {
+      const strip = document.getElementById('date-strip');
+      const trip = getActiveTrip();
+      if (!strip || !trip) return;
+      const dates = getDatesInRange(trip.startDate, trip.endDate);
+      strip.innerHTML = dates.map((dateStr, idx) => {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const dow = dt.toLocaleDateString('en-US', { weekday: 'short' });
+        const active = dateStr === selectedDate;
+        const hasActs = (trip.activities || []).some(a => a.date === dateStr);
+        return `
+          <button type="button" onclick="selectDate('${dateStr}')" class="shrink-0 w-12 py-2 rounded-2xl border text-center transition tap-scale ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+              : 'bg-white/80 text-slate-700 border-slate-200/80 hover:bg-white'
+          }">
+            <span class="block text-[9px] font-bold uppercase ${active ? 'text-slate-300' : 'text-slate-400'}">D${idx + 1}</span>
+            <span class="block text-sm font-extrabold leading-tight mt-0.5 tabular-nums">${d}</span>
+            <span class="block text-[9px] font-semibold ${active ? 'text-sakura-400' : 'text-slate-400'}">${dow}</span>
+            ${hasActs ? `<span class="block w-1 h-1 rounded-full mx-auto mt-1 ${active ? 'bg-sakura-400' : 'bg-indigo-400'}"></span>` : '<span class="block w-1 h-1 mx-auto mt-1"></span>'}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDate(dateStr) {
+      selectedDate = dateStr;
+      renderDateStrip();
+      renderTodayView();
+      const actDate = document.getElementById('act-date');
+      const hotelIn = document.getElementById('hotel-checkin');
+      if (actDate) actDate.value = dateStr;
+      if (hotelIn) hotelIn.value = dateStr;
+    }
+
+    function jumpToDayOne() {
+      const trip = getActiveTrip();
+      if (trip) {
+        selectDate(trip.startDate);
+        switchTab('today');
+      }
+    }
+
+    function toggleTripDropdown(e) {
+      if (e) e.stopPropagation();
+      const dd = document.getElementById('trip-dropdown');
+      const chevron = document.getElementById('trip-chevron');
+      isDropdownOpen = !isDropdownOpen;
+      if (dd) dd.classList.toggle('hidden', !isDropdownOpen);
+      if (chevron) chevron.style.transform = isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+      if (isDropdownOpen) renderTripDropdown();
+    }
+
+    function closeTripDropdown() {
+      isDropdownOpen = false;
+      const dd = document.getElementById('trip-dropdown');
+      const chevron = document.getElementById('trip-chevron');
+      if (dd) dd.classList.add('hidden');
+      if (chevron) chevron.style.transform = 'rotate(0deg)';
+    }
+
+    function selectTrip(id) {
+      store.activeTripId = id;
+      const trip = getActiveTrip();
+      selectedDate = getDefaultDateForTrip(trip);
+      saveData();
+      closeTripDropdown();
+      renderTripHeader();
+      renderDateStrip();
+      renderTodayView();
+      renderSavedHotels();
+      if (trip && trip.syncRoomId) {
+        subscribeToCloudRoom(trip.syncRoomId);
+      }
+      showToast(`Switched to ${trip.name}`);
+    }
+
+    function deleteTrip(id, e) {
+      if (e) e.stopPropagation();
+      if (store.trips.length <= 1) {
+        showToast('At least one trip must remain');
+        return;
+      }
+      store.trips = store.trips.filter(t => t.id !== id);
+      if (store.activeTripId === id) {
+        store.activeTripId = store.trips[0].id;
+        selectedDate = getDefaultDateForTrip(getActiveTrip());
+      }
+      saveData();
+      renderTripHeader();
+      renderDateStrip();
+      renderTodayView();
+      renderSavedHotels();
+      showToast('Trip deleted');
+    }
+
+    function openCreateTripModal() {
+      closeTripDropdown();
+      document.getElementById('trip-date-error').classList.add('hidden');
+      document.getElementById('create-trip-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCreateTripModal() {
+      document.getElementById('create-trip-modal').classList.add('hidden');
+    }
+
+    function handleCreateTrip(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-trip-name').value.trim();
+      const location = document.getElementById('new-trip-location').value.trim();
+      const startDate = document.getElementById('new-trip-start').value;
+      const endDate = document.getElementById('new-trip-end').value;
+      const errEl = document.getElementById('trip-date-error');
+
+      if (!name || !location || !startDate || !endDate) return;
+      if (endDate < startDate) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const newTrip = {
+        id: 'trip-' + Date.now(),
+        name,
+        location,
+        emoji: '✈️',
+        startDate,
+        endDate,
+        cityChips: [location],
+        hotels: [],
+        activities: [],
+        isDefault: false
+      };
+
+      store.trips.push(newTrip);
+      store.activeTripId = newTrip.id;
+      selectedDate = startDate;
+      saveData();
+      document.getElementById('form-create-trip').reset();
+      closeCreateTripModal();
+      renderTripHeader();
+      renderDateStrip();
+      renderTodayView();
+      renderSavedHotels();
+      showToast(`Created "${name}"!`);
+    }
+
+    // ==================== REAL-TIME CLOUD SYNC (SECURE & SCOPED) ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let activeSyncRoomId = null;
+    let syncUnsubscribe = null;
+    let isApplyingRemoteUpdate = false;
+
+    async function initCloudBackend() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          return false;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        return Boolean(currentUser);
+      } catch (err) {
+        console.warn('Cloud sync unavailable, continuing locally:', err);
+        return false;
+      }
+    }
+
+    function updateCloudSyncUI() {
+      const dot = document.getElementById('cloud-sync-dot');
+      const status = document.getElementById('cloud-sync-status');
+      const btn = document.getElementById('toggle-cloud-sync-btn');
+      if (!dot || !status || !btn) return;
+
+      if (activeSyncRoomId && currentUser) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0';
+        status.textContent = 'Live Cloud Sync: Connected';
+        btn.textContent = 'Synced';
+        btn.disabled = true;
+        btn.className = 'px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-700 text-[11px] font-bold shrink-0';
+      } else if (db && currentUser) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        status.textContent = 'Cloud Sync: Ready';
+        btn.textContent = 'Turn On';
+        btn.disabled = false;
+        btn.className = 'px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition tap-scale shrink-0';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+        status.textContent = 'Cloud Sync: Local snapshot mode';
+        btn.textContent = 'Turn On';
+        btn.disabled = false;
+      }
+    }
+
+    function getSanitizedTripPayload(trip) {
+      return {
+        id: trip.id,
+        name: trip.name,
+        location: trip.location,
+        emoji: trip.emoji || '✈️',
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+        cityChips: trip.cityChips || [trip.location],
+        currencyCode: trip.currencyCode || null,
+        hotels: Array.isArray(trip.hotels) ? trip.hotels : [],
+        activities: (Array.isArray(trip.activities) ? trip.activities : []).map(a => {
+          // Exclude base64 ticket binaries from shared sync doc to stay well under 1MB document limit
+          const { ticketData, ...rest } = a;
+          return rest;
+        }),
+        updatedAt: Date.now()
+      };
+    }
+
+    async function pushTripToCloud(trip) {
+      if (!db || !currentUser || !activeSyncRoomId || isApplyingRemoteUpdate) return;
+      try {
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'shared_trips', activeSyncRoomId);
+        await setDoc(ref, getSanitizedTripPayload(trip), { merge: true });
+      } catch (err) {
+        console.warn('Cloud push failed:', err);
+      }
+    }
+
+    function subscribeToCloudRoom(roomId) {
+      if (!db || !currentUser || !roomId) return;
+      if (syncUnsubscribe) {
+        syncUnsubscribe();
+        syncUnsubscribe = null;
+      }
+      activeSyncRoomId = roomId;
+      const ref = doc(db, 'artifacts', appId, 'public', 'data', 'shared_trips', roomId);
+      syncUnsubscribe = onSnapshot(
+        ref,
+        (snap) => {
+          if (!snap.exists()) return;
+          const remote = snap.data();
+          if (!remote || !remote.name) return;
+
+          isApplyingRemoteUpdate = true;
+          try {
+            const idx = store.trips.findIndex(t => t.syncRoomId === roomId || t.id === remote.id);
+            const mergedTrip = {
+              id: idx >= 0 ? store.trips[idx].id : (remote.id || 'trip-' + Date.now()),
+              syncRoomId: roomId,
+              name: remote.name,
+              location: remote.location || remote.name,
+              emoji: remote.emoji || '✈️',
+              startDate: remote.startDate,
+              endDate: remote.endDate,
+              cityChips: Array.isArray(remote.cityChips) ? remote.cityChips : [remote.location || remote.name],
+              currencyCode: remote.currencyCode || undefined,
+              hotels: Array.isArray(remote.hotels) ? remote.hotels : [],
+              activities: Array.isArray(remote.activities) ? remote.activities : [],
+              isDefault: false
+            };
+
+            if (idx >= 0) {
+              store.trips[idx] = mergedTrip;
+            } else {
+              store.trips.push(mergedTrip);
+              store.activeTripId = mergedTrip.id;
+              selectedDate = getDefaultDateForTrip(mergedTrip);
+            }
+            window.saveDataLocalOnly();
+            renderTripHeader();
+            renderDateStrip();
+            renderTodayView();
+            renderSavedHotels();
+          } finally {
+            isApplyingRemoteUpdate = false;
+          }
+        },
+        (err) => {
+          console.warn('Cloud sync listener error:', err);
+        }
+      );
+      updateCloudSyncUI();
+    }
+
+    async function enableLiveCloudSync() {
+      if (!db || !currentUser) {
+        const ok = await initCloudBackend();
+        if (!ok) {
+          showToast('Cloud backend not connected here — using share links');
+          return;
+        }
+      }
+      const trip = getActiveTrip();
+      const roomId = trip.syncRoomId || (crypto.randomUUID ? crypto.randomUUID() : 'room-' + Date.now());
+      trip.syncRoomId = roomId;
+      saveData();
+      subscribeToCloudRoom(roomId);
+      await pushTripToCloud(trip);
+      const urlInput = document.getElementById('share-link-input');
+      if (urlInput) urlInput.value = buildShareUrl();
+      showToast('Live cloud sync turned on!');
+    }
+
+    // Expose functions used by inline HTML event handlers
+    window.enableLiveCloudSync = enableLiveCloudSync;
+    window.saveDataLocalOnly = function () {
+      try {
+        localStorage.setItem(LS_TRIPS_STORE, JSON.stringify(store));
+      } catch (e) {
+        console.warn('localStorage save failed', e);
+      }
+    };
+
+    function getActiveCityTheme(hotel) {
+      const trip = getActiveTrip();
+      const rawCity = hotel ? hotel.city : (trip ? trip.location : '');
+      const key = (rawCity || '').trim().toLowerCase();
+      for (const [cityKey, theme] of Object.entries(CITY_THEMES)) {
+        if (cityKey !== 'default' && key.includes(cityKey)) {
+          return theme;
+        }
+      }
+      return CITY_THEMES.default;
+    }
+
+    function applyCityTheme(hotel) {
+      const shell = document.getElementById('app-shell');
+      const header = document.querySelector('#app-shell > header');
+      const theme = getActiveCityTheme(hotel);
+      if (shell && theme && theme.shellBg) {
+        shell.style.background = theme.shellBg;
+      }
+      if (header && theme && theme.headerBg) {
+        header.style.background = theme.headerBg;
+      }
+    }
+
+    function saveData() {
+      window.saveDataLocalOnly();
+      const trip = getActiveTrip();
+      if (trip && trip.syncRoomId && activeSyncRoomId === trip.syncRoomId) {
+        pushTripToCloud(trip);
+      }
+    }
+
+    // Render Today tab: Hotel Hero Card + Activities Timeline
+    function renderTodayView() {
+      const trip = getActiveTrip();
+      const hotelContainer = document.getElementById('hotel-hero-container');
+      const hotel = getHotelForDate(selectedDate);
+      const checkOutHotel = trip.hotels.find(h => h.checkOut === selectedDate) || null;
+      const cityTheme = getActiveCityTheme(hotel);
+      applyCityTheme(hotel);
+
+      const checkOutBannerHtml = checkOutHotel ? `
+        <div class="mb-3 px-3.5 py-2.5 rounded-2xl bg-amber-50/95 border border-amber-200/90 shadow-sm flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="log-out" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <div class="min-w-0">
+              <p class="text-[11px] font-bold text-amber-900 truncate">Check-out today: ${escapeHtml(checkOutHotel.name)}</p>
+              <p class="text-[10px] font-medium text-amber-700">${escapeHtml(checkOutHotel.city)} · By ${escapeHtml(checkOutHotel.checkOutTime || '11:00')}</p>
+            </div>
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-bold">Checkout</span>
+        </div>
+      ` : '';
+
+      if (hotel) {
+        const mapsQuery = encodeURIComponent(`${hotel.name} ${hotel.address || hotel.city}`);
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
+        const inTime = hotel.checkInTime || '15:00';
+        const outTime = hotel.checkOutTime || '11:00';
+
+        hotelContainer.innerHTML = checkOutBannerHtml + `
+          <div style="background: ${cityTheme.heroGradient};" class="relative overflow-hidden rounded-3xl text-white p-5 shadow-lg border border-white/15 transition-all duration-500">
+            <div class="absolute -top-10 -right-10 w-36 h-36 bg-white/15 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="relative z-10">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${cityTheme.badge}">
+                    <i data-lucide="map-pin" class="w-3 h-3"></i> ${escapeHtml(hotel.city)}
+                  </span>
+                  <h2 class="text-xl font-extrabold tracking-tight mt-2 leading-snug">${escapeHtml(hotel.name)}</h2>
+                </div>
+                <span class="shrink-0 px-2.5 py-1 rounded-xl bg-white/10 text-[10px] font-semibold text-slate-200 border border-white/10">
+                  ${formatShortDate(hotel.checkIn)} – ${formatShortDate(hotel.checkOut)}
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 mt-3 text-[11px] font-medium text-slate-300">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/10">
+                  <i data-lucide="log-in" class="w-3 h-3 text-emerald-400"></i> In: ${escapeHtml(inTime)}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/10">
+                  <i data-lucide="log-out" class="w-3 h-3 text-amber-400"></i> Out: ${escapeHtml(outTime)}
+                </span>
+              </div>
+
+              ${hotel.address ? `
+                <p class="text-[11px] text-slate-300/90 mt-2.5 flex items-start gap-1.5 leading-relaxed">
+                  <i data-lucide="building-2" class="w-3.5 h-3.5 mt-0.5 text-slate-400 shrink-0"></i>
+                  <span>${escapeHtml(hotel.address)}</span>
+                </p>
+              ` : ''}
+
+              ${hotel.notes ? `
+                <div class="mt-2.5 px-3 py-2 rounded-xl bg-white/10 border border-white/10 text-[11px] text-slate-100 flex items-start gap-1.5 leading-relaxed">
+                  <i data-lucide="info" class="w-3.5 h-3.5 mt-0.5 text-sakura-400 shrink-0"></i>
+                  <span>${escapeHtml(hotel.notes)}</span>
+                </div>
+              ` : ''}
+
+              <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-slate-900 text-xs font-bold shadow-sm hover:bg-sakura-50 transition tap-scale">
+                  <i data-lucide="navigation" class="w-3.5 h-3.5 text-indigo-600"></i> Open in Maps
+                </a>
+                <button onclick="openAddHotelForCurrentDay()" class="text-[11px] font-semibold text-slate-300 hover:text-white transition">
+                  Manage stays →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        hotelContainer.innerHTML = checkOutBannerHtml + `
+          <div class="rounded-3xl bg-white border border-dashed border-slate-300 p-5 text-center shadow-sm">
+            <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="bed-double" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-800">No hotel assigned for ${formatShortDate(selectedDate)}</h3>
+            <p class="text-xs text-slate-500 mt-1 mb-3">Add your stay or ryokan to display check-in details here.</p>
+            <button onclick="openAddHotelForCurrentDay()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition tap-scale">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Hotel / Stay
+            </button>
+          </div>
+        `;
+      }
+
+      // Render Activities
+      const dayActs = trip.activities
+        .filter(a => a.date === selectedDate)
+        .sort((a, b) => a.time.localeCompare(b.time));
+
+      document.getElementById('activity-count-badge').textContent = dayActs.length;
+      const listEl = document.getElementById('activities-list');
+
+      if (dayActs.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-3xl bg-white/70 border border-slate-200/70 p-6 text-center">
+            <p class="text-xs font-medium text-slate-500">Nothing planned yet for ${formatShortDate(selectedDate)}.</p>
+            <button onclick="openAddActivityForCurrentDay()" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sakura-50 text-sakura-600 hover:bg-sakura-100 text-xs font-bold transition tap-scale">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add first activity
+            </button>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = dayActs.map(act => {
+          const meta = CATEGORY_META[act.category] || CATEGORY_META.sightseeing;
+          return `
+            <div class="group bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex gap-3 items-start transition-all ${act.completed ? 'opacity-65 bg-slate-50/80' : ''}">
+              <!-- Checkbox Toggle -->
+              <button onclick="toggleActivity('${act.id}')" aria-label="Toggle completed" class="mt-0.5 shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition tap-scale ${
+                act.completed ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-sakura-400'
+              }">
+                ${act.completed ? '<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>' : ''}
+              </button>
+
+              <!-- Content -->
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-indigo-600 tabular-nums">${escapeHtml(act.time)}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badge}">
+                    <i data-lucide="${meta.icon}" class="w-2.5 h-2.5"></i> ${meta.label}
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900 mt-1 leading-snug ${act.completed ? 'line-through text-slate-500' : ''}">${escapeHtml(act.title)}</h4>
+                ${act.location ? `
+                  <div class="text-[11px] font-medium text-slate-500 mt-0.5 flex items-center justify-between gap-2">
+                    <p class="flex items-center gap-1 min-w-0">
+                      <i data-lucide="map-pin" class="w-3 h-3 text-slate-400 shrink-0"></i>
+                      <span class="truncate">${escapeHtml(act.location)}</span>
+                    </p>
+                    <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${act.title} ${act.location}`)}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center gap-0.5 text-[10px] font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50/80 px-1.5 py-0.5 rounded-md border border-indigo-200/60">
+                      <i data-lucide="navigation" class="w-2.5 h-2.5"></i> Maps
+                    </a>
+                  </div>
+                ` : ''}
+                ${act.notes ? `
+                  <p class="text-[11px] text-slate-600 mt-2 bg-slate-50 border border-slate-100 rounded-xl px-2.5 py-1.5 leading-relaxed">${escapeHtml(act.notes)}</p>
+                ` : ''}
+                <!-- Booking Status & Ticket Row -->
+                <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                  ${act.bookingStatus === 'booked' ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                      <i data-lucide="check-circle-2" class="w-2.5 h-2.5"></i>
+                      Booked${act.bookingSource ? ` · ${escapeHtml(act.bookingSource)}` : ''}
+                    </span>
+                  ` : act.bookingStatus === 'unbooked' ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80">
+                      <i data-lucide="alert-circle" class="w-2.5 h-2.5"></i>
+                      Needs booking${act.bookingSource ? ` (${escapeHtml(act.bookingSource)})` : ''}
+                    </span>
+                  ` : `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-slate-50 text-slate-500 border border-slate-200/80">
+                      <i data-lucide="compass" class="w-2.5 h-2.5"></i>
+                      Sightseeing
+                    </span>
+                  `}
+
+                  ${act.ticketData ? `
+                    <button type="button" onclick="openTicketModal('${act.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 transition tap-scale">
+                      <i data-lucide="ticket" class="w-2.5 h-2.5"></i> View Ticket
+                    </button>
+                  ` : `
+                    <button type="button" onclick="triggerQuickTicketUpload('${act.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold bg-white hover:bg-slate-50 text-slate-500 border border-dashed border-slate-300 transition tap-scale">
+                      <i data-lucide="upload" class="w-2.5 h-2.5"></i> + Ticket
+                    </button>
+                  `}
+                </div>
+                <div class="mt-2 flex items-center gap-2">
+                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold border transition ${
+                    act.remindBefore > 0
+                      ? 'bg-sakura-50 text-sakura-600 border-sakura-200/70'
+                      : 'bg-slate-50 text-slate-400 border-slate-200'
+                  }">
+                    <i data-lucide="${act.remindBefore > 0 ? 'bell' : 'bell-off'}" class="w-2.5 h-2.5 shrink-0"></i>
+                    <select onchange="updateActivityReminder('${act.id}', this.value)" aria-label="Change reminder time" class="bg-transparent focus:outline-none font-semibold cursor-pointer pr-0.5">
+                      <option value="0" ${!act.remindBefore ? 'selected' : ''}>Off</option>
+                      <option value="15" ${act.remindBefore === 15 ? 'selected' : ''}>15m before</option>
+                      <option value="30" ${act.remindBefore === 30 ? 'selected' : ''}>30m before</option>
+                      <option value="60" ${act.remindBefore === 60 ? 'selected' : ''}>1h before</option>
+                      <option value="180" ${act.remindBefore === 180 ? 'selected' : ''}>3h before</option>
+                      <option value="1440" ${act.remindBefore === 1440 ? 'selected' : ''}>1d before</option>
+                    </select>
+                  </div>
+                  ${act.remindBefore > 0 ? `
+                    <span class="text-[10px] font-semibold text-slate-400">${act.remindCount === 2 ? '2x' : '1x'}</span>
+                  ` : ''}
+                </div>
+              </div>
+
+              <!-- Edit & Delete Buttons -->
+              <div class="shrink-0 flex flex-col gap-1">
+                <button onclick="startEditActivity('${act.id}')" aria-label="Edit activity" class="p-1.5 rounded-lg text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 transition tap-scale">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button onclick="deleteActivity('${act.id}')" aria-label="Delete activity" class="p-1.5 rounded-lg text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition tap-scale">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    // Render Saved Hotels List in Manage Tab
+    function renderSavedHotels() {
+      const trip = getActiveTrip();
+      const container = document.getElementById('saved-hotels-list');
+      const sorted = [...trip.hotels].sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+
+      if (sorted.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4 bg-white rounded-2xl border border-slate-200/70">No stays saved yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = sorted.map(h => `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold uppercase">${escapeHtml(h.city)}</span>
+              <span class="text-[11px] font-semibold text-slate-500">${formatShortDate(h.checkIn)} – ${formatShortDate(h.checkOut)}</span>
+            </div>
+            <p class="text-sm font-bold text-slate-900 truncate mt-1">${escapeHtml(h.name)}</p>
+          </div>
+          <div class="shrink-0 flex items-center gap-1">
+            <button onclick="startEditHotel('${h.id}')" aria-label="Edit stay" class="p-2 rounded-xl text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 transition tap-scale">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <button onclick="deleteHotel('${h.id}')" aria-label="Delete stay" class="p-2 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50 transition tap-scale">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // Actions
+    function toggleActivity(id) {
+      const trip = getActiveTrip();
+      const item = trip.activities.find(a => a.id === id);
+      if (item) {
+        item.completed = !item.completed;
+        saveData();
+        renderTodayView();
+      }
+    }
+
+    function toggleActivityReminder(id) {
+      const trip = getActiveTrip();
+      const item = trip.activities.find(a => a.id === id);
+      if (!item) return;
+      if (item.remindBefore && item.remindBefore > 0) {
+        item.prevRemindBefore = item.remindBefore;
+        item.remindBefore = 0;
+        showToast('Reminder disabled for this activity');
+      } else {
+        item.remindBefore = item.prevRemindBefore || 30;
+        item.remindCount = item.remindCount || 1;
+        showToast(`Reminder enabled (${formatRemindLabel(item.remindBefore)})`);
+      }
+      saveData();
+      renderTodayView();
+    }
+
+    function updateActivityReminder(id, minutesStr) {
+      const trip = getActiveTrip();
+      const item = trip.activities.find(a => a.id === id);
+      if (!item) return;
+      const mins = parseInt(minutesStr, 10) || 0;
+      item.remindBefore = mins;
+      if (mins > 0 && !item.remindCount) {
+        item.remindCount = 1;
+      }
+      saveData();
+      renderTodayView();
+      showToast(mins > 0 ? `Reminder set: ${formatRemindLabel(mins)}` : 'Reminder disabled');
+    }
+
+    function deleteActivity(id) {
+      const trip = getActiveTrip();
+      trip.activities = trip.activities.filter(a => a.id !== id);
+      saveData();
+      renderDateStrip();
+      renderTodayView();
+      showToast('Activity removed');
+    }
+
+    function deleteHotel(id) {
+      const trip = getActiveTrip();
+      trip.hotels = trip.hotels.filter(h => h.id !== id);
+      saveData();
+      renderSavedHotels();
+      renderTodayView();
+      showToast('Stay removed');
+    }
+
+    function handleSaveActivity(e) {
+      e.preventDefault();
+      const trip = getActiveTrip();
+      const date = document.getElementById('act-date').value;
+      const time = document.getElementById('act-time').value;
+      const title = document.getElementById('act-title').value.trim();
+      const location = document.getElementById('act-location').value.trim();
+      const category = document.getElementById('act-category').value;
+      const notes = document.getElementById('act-notes').value.trim();
+      const remindBefore = parseInt(document.getElementById('act-remind-before').value, 10) || 0;
+      const remindCount = parseInt(document.getElementById('act-remind-count').value, 10) || 1;
+      const bookingStatus = document.getElementById('act-booking-status').value || 'sightseeing';
+      const bookingSource = document.getElementById('act-booking-source').value.trim();
+      const fileInput = document.getElementById('act-ticket-file');
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+      if (!date || !time || !title) return;
+
+      const finalizeSave = (ticketData, ticketName, ticketType) => {
+        if (editingActivityId) {
+          const existing = trip.activities.find(a => a.id === editingActivityId);
+          if (existing) {
+            existing.date = date;
+            existing.time = time;
+            existing.title = title;
+            existing.location = location;
+            existing.category = category;
+            existing.notes = notes;
+            existing.remindBefore = remindBefore;
+            existing.remindCount = remindCount;
+            existing.bookingStatus = bookingStatus;
+            existing.bookingSource = bookingSource;
+            if (ticketData) {
+              existing.ticketData = ticketData;
+              existing.ticketName = ticketName;
+              existing.ticketType = ticketType;
+            }
+          }
+          cancelActivityEdit();
+          saveData();
+          selectDate(date);
+          showToast('Activity updated!');
+          return;
+        }
+
+        trip.activities.push({
+          id: 'act-' + Date.now(),
+          date,
+          time,
+          title,
+          location,
+          category,
+          notes,
+          remindBefore,
+          remindCount,
+          bookingStatus,
+          bookingSource,
+          ticketData: ticketData || null,
+          ticketName: ticketName || null,
+          ticketType: ticketType || null,
+          completed: false
+        });
+
+        saveData();
+        document.getElementById('form-activity').reset();
+        document.getElementById('act-date').value = date;
+        document.getElementById('act-time').value = '10:00';
+        document.getElementById('act-remind-before').value = '30';
+        document.getElementById('act-remind-count').value = '1';
+        document.getElementById('act-booking-status').value = 'sightseeing';
+
+        selectDate(date);
+        showToast(remindBefore > 0 ? `Activity added with ${formatRemindLabel(remindBefore)} reminder!` : 'Activity added!');
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          finalizeSave(evt.target.result, file.name, file.type);
+        };
+        reader.onerror = function () {
+          finalizeSave(null, null, null);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        finalizeSave(null, null, null);
+      }
+    }
+
+    function startEditActivity(id) {
+      const trip = getActiveTrip();
+      const act = trip.activities.find(a => a.id === id);
+      if (!act) return;
+      editingActivityId = id;
+      switchTab('add');
+      switchAddMode('activity');
+
+      document.getElementById('act-date').value = act.date;
+      document.getElementById('act-time').value = act.time;
+      document.getElementById('act-title').value = act.title;
+      document.getElementById('act-location').value = act.location || '';
+      document.getElementById('act-category').value = act.category || 'sightseeing';
+      document.getElementById('act-notes').value = act.notes || '';
+      document.getElementById('act-remind-before').value = String(act.remindBefore || 0);
+      document.getElementById('act-remind-count').value = String(act.remindCount || 1);
+      document.getElementById('act-booking-status').value = act.bookingStatus || 'sightseeing';
+      document.getElementById('act-booking-source').value = act.bookingSource || '';
+
+      document.getElementById('act-submit-btn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Update Activity';
+      document.getElementById('act-cancel-edit-btn').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function cancelActivityEdit() {
+      editingActivityId = null;
+      document.getElementById('form-activity').reset();
+      document.getElementById('act-date').value = selectedDate;
+      document.getElementById('act-time').value = '10:00';
+      document.getElementById('act-remind-before').value = '30';
+      document.getElementById('act-remind-count').value = '1';
+      document.getElementById('act-booking-status').value = 'sightseeing';
+      document.getElementById('act-submit-btn').innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i> Save Activity';
+      document.getElementById('act-cancel-edit-btn').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function startEditHotel(id) {
+      const trip = getActiveTrip();
+      const h = trip.hotels.find(x => x.id === id);
+      if (!h) return;
+      editingHotelId = id;
+      switchTab('add');
+      switchAddMode('hotel');
+
+      document.getElementById('hotel-city').value = h.city;
+      document.getElementById('hotel-name').value = h.name;
+      document.getElementById('hotel-checkin').value = h.checkIn;
+      document.getElementById('hotel-checkout').value = h.checkOut;
+      document.getElementById('hotel-checkin-time').value = h.checkInTime || '15:00';
+      document.getElementById('hotel-checkout-time').value = h.checkOutTime || '11:00';
+      document.getElementById('hotel-notify').checked = h.notifyCheckInOut !== false;
+      document.getElementById('hotel-address').value = h.address || '';
+      document.getElementById('hotel-notes').value = h.notes || '';
+
+      document.getElementById('hotel-submit-btn').innerHTML = '<i data-lucide="save" class="w-4 h-4"></i> Update Stay';
+      document.getElementById('hotel-cancel-edit-btn').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function cancelHotelEdit() {
+      editingHotelId = null;
+      document.getElementById('form-hotel').reset();
+      document.getElementById('hotel-checkin').value = selectedDate;
+      document.getElementById('hotel-checkin-time').value = '15:00';
+      document.getElementById('hotel-checkout-time').value = '11:00';
+      document.getElementById('hotel-notify').checked = true;
+      document.getElementById('hotel-submit-btn').innerHTML = '<i data-lucide="bed-double" class="w-4 h-4"></i> Save Stay';
+      document.getElementById('hotel-cancel-edit-btn').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function handleSaveHotel(e) {
+      e.preventDefault();
+      const trip = getActiveTrip();
+      const city = document.getElementById('hotel-city').value.trim();
+      const name = document.getElementById('hotel-name').value.trim();
+      const checkIn = document.getElementById('hotel-checkin').value;
+      const checkOut = document.getElementById('hotel-checkout').value;
+      const checkInTime = document.getElementById('hotel-checkin-time').value || '15:00';
+      const checkOutTime = document.getElementById('hotel-checkout-time').value || '11:00';
+      const notifyCheckInOut = document.getElementById('hotel-notify').checked;
+      const address = document.getElementById('hotel-address').value.trim();
+      const notes = document.getElementById('hotel-notes').value.trim();
+
+      if (!city || !name || !checkIn || !checkOut) return;
+
+      if (editingHotelId) {
+        const existing = trip.hotels.find(h => h.id === editingHotelId);
+        if (existing) {
+          existing.city = city;
+          existing.name = name;
+          existing.checkIn = checkIn;
+          existing.checkOut = checkOut;
+          existing.checkInTime = checkInTime;
+          existing.checkOutTime = checkOutTime;
+          existing.notifyCheckInOut = notifyCheckInOut;
+          existing.address = address;
+          existing.notes = notes;
+        }
+        cancelHotelEdit();
+        saveData();
+        renderSavedHotels();
+        selectDate(checkIn);
+        showToast('Stay updated!');
+        return;
+      }
+
+      trip.hotels.push({
+        id: 'stay-' + Date.now(),
+        city,
+        name,
+        checkIn,
+        checkOut,
+        checkInTime,
+        checkOutTime,
+        notifyCheckInOut,
+        address,
+        notes
+      });
+
+      // Add city chip if it's new for this trip
+      if (!trip.cityChips.includes(city)) {
+        trip.cityChips.push(city);
+        renderCityChips();
+      }
+
+      saveData();
+      document.getElementById('form-hotel').reset();
+      document.getElementById('hotel-checkin-time').value = '15:00';
+      document.getElementById('hotel-checkout-time').value = '11:00';
+      document.getElementById('hotel-notify').checked = true;
+      renderSavedHotels();
+      selectDate(checkIn);
+      showToast('Stay saved!');
+    }
+    // ==================== LIVE MULTI-CURRENCY -> CAD CONVERTER ====================
+    const LS_CURRENCY_RATES = 'tripcompanion_currency_rates_v2';
+    const LS_JPY_RATE = 'tripcompanion_jpy_cad_rate';
+
+    const CURRENCY_META = {
+      JPY: { symbol: '¥', name: 'Japanese Yen', defaultRate: 0.0092, presets: [500, 1000, 2500, 5000, 10000] },
+      USD: { symbol: '$', name: 'US Dollar', defaultRate: 1.38, presets: [10, 25, 50, 100, 250] },
+      EUR: { symbol: '€', name: 'Euro', defaultRate: 1.50, presets: [10, 25, 50, 100, 200] },
+      GBP: { symbol: '£', name: 'British Pound', defaultRate: 1.76, presets: [10, 25, 50, 100, 200] },
+      MXN: { symbol: '$', name: 'Mexican Peso', defaultRate: 0.072, presets: [100, 250, 500, 1000, 2000] },
+      KRW: { symbol: '₩', name: 'South Korean Won', defaultRate: 0.0010, presets: [5000, 10000, 25000, 50000, 100000] },
+      THB: { symbol: '฿', name: 'Thai Baht', defaultRate: 0.041, presets: [100, 300, 500, 1000, 2000] },
+      AUD: { symbol: '$', name: 'Australian Dollar', defaultRate: 0.90, presets: [10, 25, 50, 100, 200] },
+      NZD: { symbol: '$', name: 'New Zealand Dollar', defaultRate: 0.82, presets: [10, 25, 50, 100, 200] },
+      CHF: { symbol: 'CHF', name: 'Swiss Franc', defaultRate: 1.56, presets: [10, 25, 50, 100, 200] },
+      SGD: { symbol: '$', name: 'Singapore Dollar', defaultRate: 1.04, presets: [10, 25, 50, 100, 200] },
+      HKD: { symbol: '$', name: 'Hong Kong Dollar', defaultRate: 0.18, presets: [50, 100, 250, 500, 1000] },
+      TWD: { symbol: 'NT$', name: 'Taiwan Dollar', defaultRate: 0.043, presets: [100, 300, 500, 1000, 2000] },
+      PHP: { symbol: '₱', name: 'Philippine Peso', defaultRate: 0.024, presets: [100, 300, 500, 1000, 2500] },
+      VND: { symbol: '₫', name: 'Vietnamese Dong', defaultRate: 0.000055, presets: [50000, 100000, 200000, 500000, 1000000] },
+      INR: { symbol: '₹', name: 'Indian Rupee', defaultRate: 0.016, presets: [100, 500, 1000, 2000, 5000] },
+      CAD: { symbol: '$', name: 'Canadian Dollar', defaultRate: 1.0, presets: [10, 25, 50, 100, 200] }
+    };
+
+    function detectCurrencyForTrip(trip) {
+      if (trip && trip.currencyCode && CURRENCY_META[trip.currencyCode]) {
+        return trip.currencyCode;
+      }
+      const text = `${trip ? trip.location : ''} ${trip ? trip.name : ''}`.toLowerCase();
+      if (/japan|tokyo|kyoto|osaka|hakone|kawaguchiko|fuji|shizuoka|hamamatsu|okinawa|hokkaido/.test(text)) return 'JPY';
+      if (/korea|seoul|busan|jeju/.test(text)) return 'KRW';
+      if (/thailand|bangkok|phuket|chiang mai/.test(text)) return 'THB';
+      if (/vietnam|hanoi|ho chi minh|da nang/.test(text)) return 'VND';
+      if (/philippines|manila|cebu|palawan|boracay/.test(text)) return 'PHP';
+      if (/taiwan|taipei/.test(text)) return 'TWD';
+      if (/singapore/.test(text)) return 'SGD';
+      if (/hong kong/.test(text)) return 'HKD';
+      if (/india|delhi|mumbai|goa/.test(text)) return 'INR';
+      if (/uk|united kingdom|england|london|scotland|edinburgh|britain/.test(text)) return 'GBP';
+      if (/italy|rome|milan|venice|florence|france|paris|spain|barcelona|madrid|germany|berlin|munich|greece|athens|santorini|portugal|lisbon|netherlands|amsterdam|austria|vienna|europe|ireland|dublin|belgium|finland|croatia/.test(text)) return 'EUR';
+      if (/switzerland|zurich|geneva|interlaken/.test(text)) return 'CHF';
+      if (/mexico|cancun|cabo|puerto vallarta|cdmx|playa del carmen/.test(text)) return 'MXN';
+      if (/australia|sydney|melbourne|brisbane/.test(text)) return 'AUD';
+      if (/new zealand|auckland|queenstown/.test(text)) return 'NZD';
+      if (/canada|winnipeg|toronto|vancouver|montreal|banff|calgary|halifax/.test(text)) return 'CAD';
+      if (/usa|united states|san diego|los angeles|new york|nyc|miami|seattle|hawaii|orlando|vegas|chicago|boston|san francisco|disney wonder|california|florida/.test(text)) return 'USD';
+      return 'JPY';
+    }
+
+    function getCurrencyStore() {
+      try {
+        const raw = localStorage.getItem(LS_CURRENCY_RATES);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        // Ignore parse errors
+      }
+      return {};
+    }
+
+    function saveCurrencyStore(obj) {
+      try {
+        localStorage.setItem(LS_CURRENCY_RATES, JSON.stringify(obj));
+      } catch (e) {
+        // Ignore quota errors
+      }
+    }
+
+    function getStoredRateEntry(code) {
+      const storeObj = getCurrencyStore();
+      if (storeObj[code] && storeObj[code].rate > 0) return storeObj[code];
+      if (code === 'JPY') {
+        const legacy = parseFloat(localStorage.getItem(LS_JPY_RATE));
+        if (!isNaN(legacy) && legacy > 0) {
+          return { rate: legacy, source: 'manual', updatedAt: null };
+        }
+      }
+      const fallback = CURRENCY_META[code] ? CURRENCY_META[code].defaultRate : 1;
+      return { rate: fallback, source: 'default', updatedAt: null };
+    }
+
+    function getActiveCurrencyCode() {
+      return detectCurrencyForTrip(getActiveTrip());
+    }
+
+    function updateHeaderCurrencySymbol() {
+      const btn = document.getElementById('header-currency-btn');
+      if (!btn) return;
+      const code = getActiveCurrencyCode();
+      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
+      btn.textContent = meta.symbol.length > 2 ? code : meta.symbol;
+      btn.title = `${code} to CAD Converter`;
+    }
+
+    function renderCurrencyPresets(code) {
+      const container = document.getElementById('currency-presets-container');
+      if (!container) return;
+      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
+      container.innerHTML = meta.presets.map(amt => `
+        <button type="button" onclick="setJpyPreset(${amt})" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-sakura-50 hover:text-sakura-600 text-slate-600 border border-slate-200 transition">
+          ${meta.symbol}${amt.toLocaleString()}
+        </button>
+      `).join('');
+    }
+
+    function syncCurrencyModalUI(code) {
+      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
+      document.getElementById('currency-code-select').value = code;
+      document.getElementById('currency-modal-title').textContent = `${code} → CAD Converter`;
+      document.getElementById('currency-amount-label').textContent = `Amount in ${code} (${meta.symbol})`;
+      document.getElementById('currency-rate-label').textContent = `Rate (1 ${code} → CAD)`;
+      renderCurrencyPresets(code);
+
+      const entry = getStoredRateEntry(code);
+      document.getElementById('jpy-rate-input').value = entry.rate;
+      const statusEl = document.getElementById('currency-rate-status');
+      if (code === 'CAD') {
+        statusEl.textContent = 'Local currency is already CAD (1:1)';
+      } else if (entry.source === 'live' && entry.updatedAt) {
+        statusEl.textContent = `Live rate · Updated ${new Date(entry.updatedAt).toLocaleDateString()}`;
+      } else if (entry.source === 'manual') {
+        statusEl.textContent = 'Using your manual saved rate';
+      } else {
+        statusEl.textContent = 'Using default rate (tap refresh for live)';
+      }
+
+      updateCurrencyConversion();
+    }
+
+    async function fetchLiveCurrencyRate(showFeedback = false) {
+      const code = document.getElementById('currency-code-select').value || getActiveCurrencyCode();
+      const statusEl = document.getElementById('currency-rate-status');
+      if (code === 'CAD') {
+        syncCurrencyModalUI('CAD');
+        return;
+      }
+
+      statusEl.textContent = 'Fetching live rate...';
+      try {
+        const res = await fetch(`https://open.er-api.com/v6/latest/${encodeURIComponent(code)}`);
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        const cadRate = data && data.rates && data.rates.CAD;
+        if (!cadRate || isNaN(cadRate)) throw new Error('Missing CAD rate');
+
+        const rounded = Number(cadRate.toPrecision(5));
+        const storeObj = getCurrencyStore();
+        storeObj[code] = { rate: rounded, source: 'live', updatedAt: Date.now() };
+        saveCurrencyStore(storeObj);
+        if (code === 'JPY') localStorage.setItem(LS_JPY_RATE, String(rounded));
+
+        document.getElementById('jpy-rate-input').value = rounded;
+        statusEl.textContent = `Live rate · Updated just now`;
+        updateCurrencyConversion();
+        if (showFeedback) showToast(`Live ${code}→CAD rate updated!`);
+      } catch (e) {
+        const entry = getStoredRateEntry(code);
+        statusEl.textContent = entry.source === 'live'
+          ? 'Offline · Using last saved live rate'
+          : 'Offline/no data · Using manual rate';
+        if (showFeedback) showToast('Could not fetch live rate; using saved rate');
+      }
+    }
+
+    function handleCurrencyChange() {
+      const code = document.getElementById('currency-code-select').value;
+      const trip = getActiveTrip();
+      if (trip) {
+        trip.currencyCode = code;
+        saveData();
+      }
+      updateHeaderCurrencySymbol();
+      syncCurrencyModalUI(code);
+      fetchLiveCurrencyRate(false);
+    }
+
+    function openCurrencyModal() {
+      const code = getActiveCurrencyCode();
+      syncCurrencyModalUI(code);
+      const meta = CURRENCY_META[code] || CURRENCY_META.JPY;
+      document.getElementById('jpy-input').value = meta.presets[1] || 100;
+      updateCurrencyConversion();
+      document.getElementById('currency-modal').classList.remove('hidden');
+      lucide.createIcons();
+      fetchLiveCurrencyRate(false);
+      setTimeout(() => document.getElementById('jpy-input').focus(), 100);
+    }
+
+    function closeCurrencyModal() {
+      document.getElementById('currency-modal').classList.add('hidden');
+    }
+
+    function setJpyPreset(amount) {
+      document.getElementById('jpy-input').value = amount;
+      updateCurrencyConversion();
+    }
+
+    function updateCurrencyRate() {
+      const code = document.getElementById('currency-code-select').value || getActiveCurrencyCode();
+      const val = parseFloat(document.getElementById('jpy-rate-input').value);
+      if (!isNaN(val) && val > 0) {
+        const storeObj = getCurrencyStore();
+        storeObj[code] = { rate: val, source: 'manual', updatedAt: Date.now() };
+        saveCurrencyStore(storeObj);
+        if (code === 'JPY') localStorage.setItem(LS_JPY_RATE, String(val));
+        document.getElementById('currency-rate-status').textContent = 'Using your manual saved rate';
+        updateCurrencyConversion();
+      }
+    }
+
+    function updateCurrencyConversion() {
+      const code = document.getElementById('currency-code-select').value || getActiveCurrencyCode();
+      const amount = parseFloat(document.getElementById('jpy-input').value) || 0;
+      const rate = parseFloat(document.getElementById('jpy-rate-input').value) || getStoredRateEntry(code).rate;
+      const cad = amount * rate;
+      document.getElementById('cad-output').textContent = `$${cad.toFixed(2)} CAD`;
+    }
+
+    // ==================== NOTIFICATIONS & REMINDERS ====================
+    function formatRemindLabel(mins) {
+      if (!mins || mins <= 0) return 'No reminder';
+      if (mins === 1440) return '1d before';
+      if (mins >= 60) return `${mins / 60}h before`;
+      return `${mins}m before`;
+    }
+
+    function openNotificationsModal() {
+      document.getElementById('notifications-modal').classList.remove('hidden');
+      updateNotifPermissionUI();
+      renderUpcomingReminders();
+      lucide.createIcons();
+    }
+
+    function closeNotificationsModal() {
+      document.getElementById('notifications-modal').classList.add('hidden');
+    }
+
+    function updateNotifPermissionUI() {
+      const statusEl = document.getElementById('notif-permission-status');
+      const btn = document.getElementById('enable-notif-btn');
+      const dot = document.getElementById('notif-dot');
+
+      if (!('Notification' in window)) {
+        statusEl.textContent = 'Not supported in this browser (in-app toasts will be used).';
+        btn.classList.add('hidden');
+        return;
+      }
+
+      if (Notification.permission === 'granted') {
+        statusEl.textContent = 'Enabled — reminders will pop up automatically.';
+        btn.textContent = 'Enabled';
+        btn.disabled = true;
+        btn.className = 'px-3 py-2 rounded-xl bg-emerald-100 text-emerald-700 text-xs font-bold shrink-0';
+        dot.classList.add('hidden');
+      } else if (Notification.permission === 'denied') {
+        statusEl.textContent = 'Blocked in browser settings (in-app toasts active).';
+        btn.classList.add('hidden');
+      } else {
+        statusEl.textContent = 'Tap Enable to allow reminder alerts.';
+        btn.textContent = 'Enable';
+        btn.disabled = false;
+        btn.className = 'px-3 py-2 rounded-xl bg-sakura-500 hover:bg-sakura-600 text-white text-xs font-bold transition tap-scale shrink-0';
+        dot.classList.remove('hidden');
+      }
+    }
+
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        showToast('Using in-app reminder banners');
+        return;
+      }
+      Notification.requestPermission().then(() => {
+        updateNotifPermissionUI();
+        if (Notification.permission === 'granted') {
+          showToast('Notifications enabled!');
+        }
+      });
+    }
+
+    function triggerTestNotification() {
+      const trip = getActiveTrip();
+      const firstAct = trip.activities[0];
+      const title = firstAct ? `Reminder: ${firstAct.title}` : `Reminder: ${trip.name}`;
+      const body = firstAct ? `Starts in 30 mins (${firstAct.time}) at ${firstAct.location || trip.location}` : 'Your upcoming activity is starting soon!';
+      fireReminderAlert(title, body);
+    }
+
+    function fireReminderAlert(title, body) {
+      showToast(`${title} — ${body}`);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+        } catch (e) {
+          // Fallback to toast already shown
+        }
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+      }, 2800);
+    }
+
+    // Navigation & Tab Controls
+    function switchTab(tab) {
+      currentTab = tab;
+      const todaySection = document.getElementById('tab-today');
+      const addSection = document.getElementById('tab-add');
+      const navToday = document.getElementById('nav-today');
+      const navAdd = document.getElementById('nav-add');
+
+      if (tab === 'today') {
+        todaySection.classList.remove('hidden');
+        addSection.classList.add('hidden');
+        navToday.classList.add('text-sakura-600');
+        navToday.classList.remove('text-slate-400');
+        navAdd.classList.remove('text-sakura-600');
+        navAdd.classList.add('text-slate-400');
+        renderTodayView();
+      } else {
+        todaySection.classList.add('hidden');
+        addSection.classList.remove('hidden');
+        navAdd.classList.add('text-sakura-600');
+        navAdd.classList.remove('text-slate-400');
+        navToday.classList.remove('text-sakura-600');
+        navToday.classList.add('text-slate-400');
+        renderSavedHotels();
+      }
+      lucide.createIcons();
+    }
+
+    function switchAddMode(mode) {
+      addMode = mode;
+      const actForm = document.getElementById('form-activity');
+      const hotelForm = document.getElementById('form-hotel');
+      const actBtn = document.getElementById('toggle-activity-btn');
+      const hotelBtn = document.getElementById('toggle-hotel-btn');
+
+      if (mode === 'activity') {
+        actForm.classList.remove('hidden');
+        hotelForm.classList.add('hidden');
+        actBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        actBtn.classList.remove('text-slate-600');
+        hotelBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        hotelBtn.classList.add('text-slate-600');
+      } else {
+        actForm.classList.add('hidden');
+        hotelForm.classList.remove('hidden');
+        hotelBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        hotelBtn.classList.remove('text-slate-600');
+        actBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        actBtn.classList.add('text-slate-600');
+      }
+    }
+
+    function openAddActivityForCurrentDay() {
+      switchTab('add');
+      switchAddMode('activity');
+      document.getElementById('act-date').value = selectedDate;
+    }
+
+    function openAddHotelForCurrentDay() {
+      switchTab('add');
+      switchAddMode('hotel');
+      document.getElementById('hotel-checkin').value = selectedDate;
+    }
+
+    function setCityChip(city) {
+      const input = document.getElementById('hotel-city');
+      if (input) input.value = city;
+    }
+
+    function resetDemoData() {
+      store = createDefaultTripsState();
+      selectedDate = getDefaultDateForTrip(getActiveTrip());
+      saveData();
+      renderTripHeader();
+      renderDateStrip();
+      renderTodayView();
+      renderSavedHotels();
+      showToast('Demo data restored');
+    }
+
+    // Ticket Viewer & Quick-Upload
+    let currentTicketActivityId = null;
+
+    function openTicketModal(activityId) {
+      const trip = getActiveTrip();
+      const act = trip.activities.find(a => a.id === activityId);
+      if (!act || !act.ticketData) return;
+      currentTicketActivityId = activityId;
+
+      document.getElementById('ticket-modal-title').textContent = act.title;
+      document.getElementById('ticket-modal-subtitle').textContent = act.ticketName || 'Attached Ticket';
+      const body = document.getElementById('ticket-modal-body');
+
+      if (act.ticketType && act.ticketType.includes('pdf')) {
+        body.innerHTML = `<iframe src="${act.ticketData}" class="w-full h-72 rounded-xl border-0"></iframe>`;
+      } else {
+        body.innerHTML = `<img src="${act.ticketData}" alt="Ticket" class="max-w-full max-h-[55vh] rounded-xl object-contain" />`;
+      }
+
+      document.getElementById('ticket-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeTicketModal() {
+      currentTicketActivityId = null;
+      document.getElementById('ticket-modal').classList.add('hidden');
+    }
+
+    function removeTicketFromCurrentModal() {
+      if (!currentTicketActivityId) return;
+      const trip = getActiveTrip();
+      const act = trip.activities.find(a => a.id === currentTicketActivityId);
+      if (act) {
+        act.ticketData = null;
+        act.ticketName = null;
+        act.ticketType = null;
+        saveData();
+        renderTodayView();
+        showToast('Ticket removed');
+      }
+      closeTicketModal();
+    }
+
+    function triggerQuickTicketUpload(activityId) {
+      let input = document.getElementById('quick-ticket-input');
+      if (!input) {
+        input = document.createElement('input');
+        input.type = 'file';
+        input.id = 'quick-ticket-input';
+        input.accept = 'image/*,application/pdf';
+        input.className = 'hidden';
+        document.body.appendChild(input);
+      }
+      input.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          const trip = getActiveTrip();
+          const act = trip.activities.find(a => a.id === activityId);
+          if (act) {
+            act.ticketData = evt.target.result;
+            act.ticketName = file.name;
+            act.ticketType = file.type;
+            saveData();
+            renderTodayView();
+            showToast('Ticket attached!');
+          }
+        };
+        reader.readAsDataURL(file);
+        input.value = '';
+      };
+      input.click();
+    }
+
+    // ==================== SHARE TRIP & INCOMING LINK ====================
+    function buildShareUrl() {
+      const trip = getActiveTrip();
+      const base = window.location.href.split('#')[0];
+      if (trip.syncRoomId) {
+        return `${base}#sync=${encodeURIComponent(trip.syncRoomId)}`;
+      }
+      const payload = {
+        name: trip.name,
+        location: trip.location,
+        emoji: trip.emoji || '✈️',
+        startDate: trip.startDate,
+        endDate: trip.endDate,
+        cityChips: trip.cityChips || [trip.location],
+        hotels: trip.hotels || [],
+        activities: (trip.activities || []).map(a => {
+          const { ticketData, ...rest } = a;
+          return rest;
+        })
+      };
+      const json = JSON.stringify(payload);
+      const encoded = btoa(unescape(encodeURIComponent(json)));
+      return `${base}#share=${encoded}`;
+    }
+
+    function openShareTripModal() {
+      const trip = getActiveTrip();
+      activeSyncRoomId = trip.syncRoomId || activeSyncRoomId;
+      updateCloudSyncUI();
+      const url = buildShareUrl();
+      document.getElementById('share-trip-subtitle').textContent = `Invite someone to view & edit "${trip.name}"`;
+      document.getElementById('share-link-input').value = url;
+
+      const subject = encodeURIComponent(`Join our trip: ${trip.name}`);
+      const body = encodeURIComponent(`Here is our itinerary for ${trip.name} (${formatShortDate(trip.startDate)} – ${formatShortDate(trip.endDate)}).\n\nOpen this link to view & edit:\n${url}`);
+      document.getElementById('share-email-btn').href = `mailto:?subject=${subject}&body=${body}`;
+
+      document.getElementById('share-trip-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeShareTripModal() {
+      document.getElementById('share-trip-modal').classList.add('hidden');
+    }
+
+    function copyShareLink() {
+      const input = document.getElementById('share-link-input');
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Share link copied!');
+      } catch (e) {
+        showToast('Could not copy link');
+      }
+    }
+
+    function shareViaMessengerOrSystem() {
+      const trip = getActiveTrip();
+      const url = document.getElementById('share-link-input').value;
+      if (navigator.share) {
+        navigator.share({
+          title: trip.name,
+          text: `View & edit our itinerary for ${trip.name}`,
+          url
+        }).catch(() => {});
+      } else {
+        copyShareLink();
+        showToast('Link copied — paste into Messenger!');
+      }
+    }
+
+    function checkIncomingSharedTrip() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#sync=')) {
+        const roomId = decodeURIComponent(hash.slice(6));
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        if (roomId) {
+          activeSyncRoomId = roomId;
+          initCloudBackend().then((ok) => {
+            if (ok) {
+              subscribeToCloudRoom(roomId);
+              showToast('Connected to shared live trip!');
+            }
+          });
+        }
+        return;
+      }
+      if (!hash.startsWith('#share=')) return;
+      try {
+        const encoded = hash.slice(7);
+        const json = decodeURIComponent(escape(atob(encoded)));
+        const data = JSON.parse(json);
+        if (!data || !data.name || !data.startDate || !data.endDate) return;
+
+        const importedTrip = {
+          id: 'trip-' + Date.now(),
+          name: data.name,
+          location: data.location || data.name,
+          emoji: data.emoji || '✈️',
+          startDate: data.startDate,
+          endDate: data.endDate,
+          cityChips: Array.isArray(data.cityChips) ? data.cityChips : [data.location || data.name],
+          hotels: Array.isArray(data.hotels) ? data.hotels : [],
+          activities: Array.isArray(data.activities) ? data.activities : [],
+          isDefault: false
+        };
+
+        store.trips.push(importedTrip);
+        store.activeTripId = importedTrip.id;
+        selectedDate = getDefaultDateForTrip(importedTrip);
+        saveData();
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+        showToast(`Imported "${importedTrip.name}"!`);
+      } catch (e) {
+        console.warn('Failed to import shared trip', e);
+      }
+    }
+
+    function renderUpcomingReminders() {
+      const container = document.getElementById('upcoming-reminders-list');
+      if (!container) return;
+      const trip = getActiveTrip();
+      const active = (trip.activities || [])
+        .filter(a => a.remindBefore > 0 && !a.completed)
+        .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+
+      if (active.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-xl border border-slate-200/70">No active activity reminders yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = active.map(a => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(a.title)}</p>
+            <p class="text-[10px] font-medium text-slate-500">${formatShortDate(a.date)} · ${escapeHtml(a.time)}</p>
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded-lg bg-sakura-50 text-sakura-600 text-[10px] font-bold border border-sakura-200/70">
+            ${formatRemindLabel(a.remindBefore)}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    const firedReminders = new Set();
+
+    function checkDueReminders() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      const now = Date.now();
+
+      (trip.activities || []).forEach(act => {
+        if (!act.remindBefore || act.remindBefore <= 0 || act.completed) return;
+        const [y, m, d] = act.date.split('-').map(Number);
+        const [hh, mm] = act.time.split(':').map(Number);
+        const actTime = new Date(y, m - 1, d, hh, mm, 0).getTime();
+        const notifyAt = actTime - act.remindBefore * 60 * 1000;
+        const key = `${act.id}_${act.remindBefore}`;
+
+        if (!firedReminders.has(key) && now >= notifyAt && now < actTime) {
+          firedReminders.add(key);
+          fireReminderAlert(`Upcoming: ${act.title}`, `Starts in ${formatRemindLabel(act.remindBefore).replace(' before', '')} (${act.time})`);
+        }
+      });
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      checkIncomingSharedTrip();
+      initCloudBackend().then(async (ok) => {
+        if (ok) {
+          const trip = getActiveTrip();
+          if (trip) {
+            if (!trip.syncRoomId) {
+              trip.syncRoomId = crypto.randomUUID ? crypto.randomUUID() : 'room-' + Date.now();
+              window.saveDataLocalOnly();
+              subscribeToCloudRoom(trip.syncRoomId);
+              await pushTripToCloud(trip);
+            } else {
+              subscribeToCloudRoom(trip.syncRoomId);
+            }
+          }
+          updateCloudSyncUI();
+        }
+      });
+      document.addEventListener('click', (e) => {
+        const dd = document.getElementById('trip-dropdown');
+        const btn = document.getElementById('trip-switcher-btn');
+        if (isDropdownOpen && dd && !dd.contains(e.target) && !btn.contains(e.target)) {
+          closeTripDropdown();
+        }
+      });
+
+      renderTripHeader();
+      updateNotifPermissionUI();
+      setInterval(updateJSTClock, 15000);
+      setInterval(checkDueReminders, 30000);
+      renderDateStrip();
+      renderTodayView();
+      renderSavedHotels();
+      document.getElementById('act-date').value = selectedDate;
+      document.getElementById('hotel-checkin').value = selectedDate;
+      lucide.createIcons();
+    });
+
+    // Expose functions on window for inline HTML onclick/onchange handlers inside module scope
+    Object.assign(window, {
+      toggleTripDropdown,
+      closeTripDropdown,
+      selectTrip,
+      deleteTrip,
+      openCreateTripModal,
+      closeCreateTripModal,
+      handleCreateTrip,
+      selectDate,
+      jumpToDayOne,
+      switchTab,
+      switchAddMode,
+      openAddActivityForCurrentDay,
+      openAddHotelForCurrentDay,
+      setCityChip,
+      resetDemoData,
+      toggleActivity,
+      toggleActivityReminder,
+      updateActivityReminder,
+      deleteActivity,
+      deleteHotel,
+      handleSaveActivity,
+      startEditActivity,
+      cancelActivityEdit,
+      handleSaveHotel,
+      startEditHotel,
+      cancelHotelEdit,
+      openTicketModal,
+      closeTicketModal,
+      removeTicketFromCurrentModal,
+      triggerQuickTicketUpload,
+      openCurrencyModal,
+      closeCurrencyModal,
+      fetchLiveCurrencyRate,
+      handleCurrencyChange,
+      setJpyPreset,
+      updateCurrencyRate,
+      updateCurrencyConversion,
+      openNotificationsModal,
+      closeNotificationsModal,
+      requestNotificationPermission,
+      triggerTestNotification,
+      openShareTripModal,
+      closeShareTripModal,
+      copyShareLink,
+      shareViaMessengerOrSystem
+    });
+  </script>
+</body>
+</html>
