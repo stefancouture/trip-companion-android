@@ -504,12 +504,23 @@
           <div class="pt-2 border-t border-slate-100">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Offline Backup (Works in Android App)</p>
             <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" onclick="exportTripJson()" class="py-2.5 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition tap-scale">
+              <button type="button" onclick="toggleExportOptions()" class="py-2.5 px-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition tap-scale">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Export File
               </button>
               <button type="button" onclick="triggerImportTripJson()" class="py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-xs font-bold flex items-center justify-center gap-1.5 transition tap-scale">
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import File
               </button>
+            </div>
+            <div id="export-options-panel" class="hidden mt-2.5 p-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70 space-y-2 animate-fade-up">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-600/90 px-1">Choose Export Destination</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="saveTripToPhone()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-100/70 text-indigo-700 border border-indigo-200 text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition tap-scale">
+                  <i data-lucide="folder-down" class="w-3.5 h-3.5"></i> Save to Phone
+                </button>
+                <button type="button" onclick="exportTripJson()" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition tap-scale">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share File
+                </button>
+              </div>
             </div>
             <div id="export-fallback-box" class="hidden mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between gap-2">
@@ -2143,11 +2154,83 @@
 
     function closeShareTripModal() {
       const modal = document.getElementById('share-trip-modal');
+      const panel = document.getElementById('export-options-panel');
+      if (panel) panel.classList.add('hidden');
       if (modal) modal.classList.add('hidden');
+    }
+
+    function toggleExportOptions() {
+      const panel = document.getElementById('export-options-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      lucide.createIcons();
     }
 
     function copyShareLink() {
       showToast('Share links are disabled (use Export File)');
+    }
+
+    async function saveTripToPhone() {
+      const trip = getActiveTrip();
+      if (!trip) return;
+      const safeName = (trip.name || 'trip').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'trip';
+      const fileName = `${safeName}-backup.json`;
+      const payload = { version: 1, exportedAt: new Date().toISOString(), trip: getSanitizedTripPayload(trip) };
+      const jsonStr = JSON.stringify(payload, null, 2);
+
+      // 1) Let the user pick any folder on their device if the Save File Picker API is supported
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{ description: 'JSON Backup', accept: { 'application/json': ['.json'] } }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          showToast(`Saved "${handle.name || fileName}"!`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return; // User cancelled picker
+          console.warn('showSaveFilePicker failed, falling back:', err);
+        }
+      }
+
+      // 2) Android Capacitor fallback: save directly to Downloads
+      const CapFS = window.Capacitor?.Plugins?.Filesystem;
+      if (CapFS && typeof CapFS.writeFile === 'function') {
+        try {
+          await CapFS.writeFile({
+            path: `Download/${fileName}`,
+            data: jsonStr,
+            directory: 'EXTERNAL_STORAGE',
+            encoding: 'utf8',
+            recursive: true
+          });
+          showToast(`Saved "${fileName}" to Downloads!`);
+          return;
+        } catch (dlErr) {
+          console.warn('Could not save to Downloads:', dlErr);
+          showToast('Could not save file to phone');
+          return;
+        }
+      }
+
+      // 3) Desktop browser fallback: direct .json download
+      try {
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Downloaded "${fileName}"!`);
+      } catch (err) {
+        showToast('Could not save file');
+      }
     }
 
     async function exportTripJson() {
@@ -2181,7 +2264,7 @@
             url: result.uri,
             dialogTitle: 'Save or Share Trip Backup'
           });
-          showToast('Trip file ready to save or share!');
+          showToast(`Ready to share "${fileName}"!`);
           return;
         } catch (e) {
           if (e && e.name === 'AbortError') return;
@@ -2534,8 +2617,10 @@
       closeNotificationsModal,
       openShareTripModal,
       closeShareTripModal,
+      toggleExportOptions,
       copyShareLink,
       shareViaMessengerOrSystem,
+      saveTripToPhone,
       exportTripJson,
       copyExportBackupText,
       triggerImportTripJson
