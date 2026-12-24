@@ -511,6 +511,14 @@
                 <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import File
               </button>
             </div>
+            <div id="export-fallback-box" class="hidden mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[11px] font-bold text-slate-800">Trip Backup JSON (Ready to Copy)</p>
+                <button type="button" onclick="copyExportBackupText()" class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-[10px] font-bold tap-scale">Copy</button>
+              </div>
+              <textarea id="export-fallback-textarea" rows="4" readonly class="w-full p-2 rounded-xl bg-white border border-slate-200 text-[10px] font-mono text-slate-700 focus:outline-none"></textarea>
+              <p class="text-[10px] text-slate-500">Tap <b>Copy</b> and paste into Messenger/email/Notes, then save as a <b>.json</b> file to import on the other phone.</p>
+            </div>
             <p class="text-[10px] text-slate-400 mt-2">Export shares your trip backup (or saves a .json file on desktop). Import accepts any saved .json backup.</p>
           </div>
         </div>
@@ -2145,46 +2153,103 @@
     async function exportTripJson() {
       const trip = getActiveTrip();
       if (!trip) return;
-      const payload = {
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        trip: getSanitizedTripPayload(trip)
-      };
-      const jsonStr = JSON.stringify(payload, null, 2);
-      const safeName = (trip.name || 'trip').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const safeName = (trip.name || 'trip').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'trip';
       const fileName = `${safeName}-backup.json`;
+      const payload = { version: 1, exportedAt: new Date().toISOString(), trip: getSanitizedTripPayload(trip) };
+      const jsonStr = JSON.stringify(payload, null, 2);
 
-      // 1) Try native Web Share API with File (works on modern Android Chrome/some WebViews)
-      try {
-        const file = new File([jsonStr], fileName, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
+      const showFallbackBox = () => {
+        const box = document.getElementById('export-fallback-box');
+        const ta = document.getElementById('export-fallback-textarea');
+        if (ta) ta.value = jsonStr;
+        if (box) box.classList.remove('hidden');
+      };
+
+      // 1) Capacitor native Filesystem + Share plugins (writes & shares a real .json file on Android)
+      const CapFS = window.Capacitor?.Plugins?.Filesystem;
+      const CapShare = window.Capacitor?.Plugins?.Share;
+      if (CapFS && CapShare && typeof CapFS.writeFile === 'function' && typeof CapShare.share === 'function') {
+        try {
+          const result = await CapFS.writeFile({
+            path: fileName,
+            data: jsonStr,
+            directory: 'CACHE',
+            encoding: 'utf8'
+          });
+          await CapShare.share({
             title: `${trip.name} Backup`,
-            text: `Trip Companion backup for ${trip.name}`,
-            files: [file]
+            url: result.uri,
+            dialogTitle: 'Save or Share Trip Backup'
           });
           showToast('Trip file ready to save or share!');
           return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          console.warn('Native file export failed:', e);
+        }
+      }
+
+      // 2) Capacitor native Share plugin fallback (if only Share is installed)
+      if (CapShare && typeof CapShare.share === 'function') {
+        try {
+          await CapShare.share({
+            title: `${trip.name} Backup`,
+            text: jsonStr,
+            dialogTitle: 'Share or Save Trip Backup'
+          });
+          showToast('Opened Android share sheet!');
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+
+      // 2) Try native Web Share API with File (modern browsers)
+      try {
+        if (typeof File === 'function' && navigator.canShare) {
+          const file = new File([jsonStr], fileName, { type: 'application/json' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: `${trip.name} Backup`,
+              text: `Trip Companion backup for ${trip.name}`,
+              files: [file]
+            });
+            showToast('Trip file ready to save or share!');
+            return;
+          }
         }
       } catch (e) {
         if (e && e.name === 'AbortError') return;
       }
 
-      // 2) Android Capacitor WebView fallback: share JSON text via native share sheet
-      try {
-        if (window.Capacitor?.isNativePlatform?.() && navigator.share) {
+      // 3) Android WebView fallback: try navigator.share with plain text
+      const isNativeAndroid = Boolean(
+        window.Capacitor?.isNativePlatform?.() ||
+        window.Capacitor?.getPlatform?.() === 'android' ||
+        /wv\)|Android.*Version\/\d+/i.test(navigator.userAgent)
+      );
+      if (isNativeAndroid && navigator.share) {
+        try {
           await navigator.share({
             title: fileName,
             text: jsonStr
           });
           showToast('Backup opened in share sheet!');
           return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
         }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return;
       }
 
-      // 3) Desktop browser fallback: direct .json download
+      // 4) On Android WebView, <a download> is silently ignored—always show copyable backup box directly
+      if (isNativeAndroid) {
+        showFallbackBox();
+        copyExportBackupText();
+        showToast('Backup ready! Copy the text below.');
+        return;
+      }
+
+      // 5) Desktop browser: direct .json download
       try {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2197,18 +2262,22 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast('Trip file exported!');
       } catch (err) {
-        // 4) Final fallback: copy backup JSON to clipboard
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = jsonStr;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast('Backup JSON copied to clipboard!');
-        } catch (copyErr) {
-          showToast('Export failed on this device');
-        }
+        showFallbackBox();
+        copyExportBackupText();
+      }
+    }
+
+    function copyExportBackupText() {
+      const ta = document.getElementById('export-fallback-textarea');
+      if (!ta || !ta.value) return;
+      try {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        document.execCommand('copy');
+        showToast('Backup JSON copied to clipboard!');
+      } catch (e) {
+        showToast('Tap the box and select all to copy');
       }
     }
 
@@ -2468,6 +2537,7 @@
       copyShareLink,
       shareViaMessengerOrSystem,
       exportTripJson,
+      copyExportBackupText,
       triggerImportTripJson
     });
   </script>
