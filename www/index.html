@@ -353,7 +353,7 @@
     </main>
 
     <!-- Toast Notification Banner -->
-    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 translate-y-3 absolute bottom-20 left-1/2 -translate-x-1/2 z-40 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 whitespace-nowrap">
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-300 translate-y-3 absolute bottom-20 left-1/2 -translate-x-1/2 z-[70] px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2 whitespace-nowrap">
       <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
       <span id="toast-message">Saved!</span>
     </div>
@@ -522,15 +522,7 @@
                 </button>
               </div>
             </div>
-            <div id="export-fallback-box" class="hidden mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-[11px] font-bold text-slate-800">Trip Backup JSON (Ready to Copy)</p>
-                <button type="button" onclick="copyExportBackupText()" class="px-2.5 py-1 rounded-xl bg-slate-900 text-white text-[10px] font-bold tap-scale">Copy</button>
-              </div>
-              <textarea id="export-fallback-textarea" rows="4" readonly class="w-full p-2 rounded-xl bg-white border border-slate-200 text-[10px] font-mono text-slate-700 focus:outline-none"></textarea>
-              <p class="text-[10px] text-slate-500">Tap <b>Copy</b> and paste into Messenger/email/Notes, then save as a <b>.json</b> file to import on the other phone.</p>
-            </div>
-            <p class="text-[10px] text-slate-400 mt-2">Export shares your trip backup (or saves a .json file on desktop). Import accepts any saved .json backup.</p>
+            <p class="text-[10px] text-slate-400 mt-2">Export saves a .json backup to your phone or shares it via your apps. Import accepts any saved .json backup.</p>
           </div>
         </div>
       </div>
@@ -2161,13 +2153,8 @@
 
     function toggleExportOptions() {
       const panel = document.getElementById('export-options-panel');
-      if (!panel) return;
-      panel.classList.toggle('hidden');
+      if (panel) panel.classList.toggle('hidden');
       lucide.createIcons();
-    }
-
-    function copyShareLink() {
-      showToast('Share links are disabled (use Export File)');
     }
 
     async function saveTripToPhone() {
@@ -2178,7 +2165,25 @@
       const payload = { version: 1, exportedAt: new Date().toISOString(), trip: getSanitizedTripPayload(trip) };
       const jsonStr = JSON.stringify(payload, null, 2);
 
-      // 1) Let the user pick any folder on their device if the Save File Picker API is supported
+      // 1) Android native custom SaveFile plugin (opens true Android "Save As..." folder picker)
+      const CapSaveFile = window.Capacitor?.Plugins?.SaveFile;
+      if (CapSaveFile && typeof CapSaveFile.saveAs === 'function') {
+        try {
+          await CapSaveFile.saveAs({
+            filename: fileName,
+            mimeType: 'application/json',
+            content: jsonStr
+          });
+          showToast(`Saved "${fileName}"!`);
+          return;
+        } catch (err) {
+          const msg = (err && err.message) ? String(err.message) : '';
+          if (msg.includes('cancelled')) return; // User cancelled picker
+          console.warn('SaveFile plugin failed, falling back:', err);
+        }
+      }
+
+      // 2) Let the user pick any folder on their device if the Save File Picker API is supported
       if (typeof window.showSaveFilePicker === 'function') {
         try {
           const handle = await window.showSaveFilePicker({
@@ -2196,7 +2201,7 @@
         }
       }
 
-      // 2) Android Capacitor fallback: save directly to Downloads
+      // 3) Android Capacitor: save directly to phone storage (try Downloads, then Documents)
       const CapFS = window.Capacitor?.Plugins?.Filesystem;
       if (CapFS && typeof CapFS.writeFile === 'function') {
         try {
@@ -2210,13 +2215,25 @@
           showToast(`Saved "${fileName}" to Downloads!`);
           return;
         } catch (dlErr) {
-          console.warn('Could not save to Downloads:', dlErr);
-          showToast('Could not save file to phone');
-          return;
+          try {
+            await CapFS.writeFile({
+              path: fileName,
+              data: jsonStr,
+              directory: 'DOCUMENTS',
+              encoding: 'utf8',
+              recursive: true
+            });
+            showToast(`Saved "${fileName}" to Documents!`);
+            return;
+          } catch (docErr) {
+            console.warn('Could not save to Documents:', docErr);
+            showToast('Could not save file — use Share File instead');
+            return;
+          }
         }
       }
 
-      // 3) Desktop browser fallback: direct .json download
+      // 4) Desktop browser fallback: direct .json download
       try {
         const blob = new Blob([jsonStr], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2240,13 +2257,6 @@
       const fileName = `${safeName}-backup.json`;
       const payload = { version: 1, exportedAt: new Date().toISOString(), trip: getSanitizedTripPayload(trip) };
       const jsonStr = JSON.stringify(payload, null, 2);
-
-      const showFallbackBox = () => {
-        const box = document.getElementById('export-fallback-box');
-        const ta = document.getElementById('export-fallback-textarea');
-        if (ta) ta.value = jsonStr;
-        if (box) box.classList.remove('hidden');
-      };
 
       // 1) Capacitor native Filesystem + Share plugins (writes & shares a real .json file on Android)
       const CapFS = window.Capacitor?.Plugins?.Filesystem;
@@ -2287,7 +2297,7 @@
         }
       }
 
-      // 2) Try native Web Share API with File (modern browsers)
+      // 3) Try native Web Share API with File (modern browsers)
       try {
         if (typeof File === 'function' && navigator.canShare) {
           const file = new File([jsonStr], fileName, { type: 'application/json' });
@@ -2305,7 +2315,7 @@
         if (e && e.name === 'AbortError') return;
       }
 
-      // 3) Android WebView fallback: try navigator.share with plain text
+      // 4) Android WebView fallback: try navigator.share with plain text
       const isNativeAndroid = Boolean(
         window.Capacitor?.isNativePlatform?.() ||
         window.Capacitor?.getPlatform?.() === 'android' ||
@@ -2324,14 +2334,6 @@
         }
       }
 
-      // 4) On Android WebView, <a download> is silently ignored—always show copyable backup box directly
-      if (isNativeAndroid) {
-        showFallbackBox();
-        copyExportBackupText();
-        showToast('Backup ready! Copy the text below.');
-        return;
-      }
-
       // 5) Desktop browser: direct .json download
       try {
         const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -2345,23 +2347,37 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast('Trip file exported!');
       } catch (err) {
-        showFallbackBox();
-        copyExportBackupText();
+        showToast('Could not export file');
       }
     }
 
-    function copyExportBackupText() {
-      const ta = document.getElementById('export-fallback-textarea');
-      if (!ta || !ta.value) return;
-      try {
-        ta.focus();
-        ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        document.execCommand('copy');
-        showToast('Backup JSON copied to clipboard!');
-      } catch (e) {
-        showToast('Tap the box and select all to copy');
+    function copyShareLink() {
+      const input = document.getElementById('share-link-input');
+      const text = input ? input.value : window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Link copied!'))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
       }
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Link copied!');
+      } catch (e) {
+        showToast('Could not copy link');
+      }
+      document.body.removeChild(ta);
     }
 
     function shareViaMessengerOrSystem() {
@@ -2622,7 +2638,6 @@
       shareViaMessengerOrSystem,
       saveTripToPhone,
       exportTripJson,
-      copyExportBackupText,
       triggerImportTripJson
     });
   </script>
