@@ -1645,9 +1645,14 @@
                       </div>
                       <h2 class="text-lg font-extrabold tracking-tight mt-2">${escapeHtml(hotel.name)}</h2>
                     </div>
-                    <button type="button" onclick="startEditHotel('${hotel.id}')" aria-label="Edit stay" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition tap-scale">
-                      <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                    </button>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="startEditHotel('${hotel.id}')" aria-label="Edit stay" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition tap-scale">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                      </button>
+                      <button type="button" onclick="deleteHotel('${hotel.id}')" aria-label="Delete stay" class="p-2 rounded-xl bg-white/15 hover:bg-rose-500/40 text-white transition tap-scale">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-3 mt-3 text-[11px] font-semibold text-white/90">
                     <span>In: ${formatShortDate(hotel.checkIn)} (${escapeHtml(hotel.checkInTime || '15:00')})</span>
@@ -1767,7 +1772,11 @@
                 </div>
               </div>
             `;
-          }).join('');
+          }).join('') + `
+            <button type="button" onclick="openAddActivityForCurrentDay()" class="w-full py-2.5 rounded-2xl border border-dashed border-slate-300 bg-white/75 hover:bg-white text-sakura-600 hover:text-sakura-500 text-xs font-bold flex items-center justify-center gap-1.5 transition tap-scale">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Activity
+            </button>
+          `;
         }
       }
       lucide.createIcons();
